@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTMLive Export</title>
+  <style>
+
+  </style>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#121212">
+    <title>STREET FIGHTER 6 辞書</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --card-done-bg: #15291b;
+            --accent-color: #00bcd4;
+            --done-color: #4caf50;
+            --info-color: #2196f3;
+            --danger-color: #f44336;
+            --text-color: #f0f0f0;
+            --text-sub: #b0b0b0;
+            --border-color: #333;
+            --border-done: #2e7d32;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 16px;
+            padding-bottom: 100px;
+            font-size: 17px;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            color: var(--accent-color);
+            margin: 0 0 16px 0;
+            text-align: center;
+            transition: color 0.3s;
+        }
+
+        .offline-status-bar {
+            background: #18222a;
+            border: 1px solid #2b4558;
+            color: #90caf9;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* --- 全体共通マネージャー（課題と目標） --- */
+        .global-manager-container {
+            background: #121d28;
+            border: 1px solid #1e3a50;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .global-manager-title {
+            font-size: 1.15rem;
+            color: #4fc3f7;
+            font-weight: bold;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .goal-box {
+            background: #18222c;
+            border: 1px solid #ffb74d;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .goal-box-title {
+            font-size: 0.95rem;
+            color: #ffb74d;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .goal-textarea {
+            width: 100%;
+            height: 60px;
+            background: #111820;
+            border: 1px solid #334455;
+            color: #fff;
+            border-radius: 6px;
+            padding: 8px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+            resize: vertical;
+        }
+
+        .task-category-card {
+            background: #152230;
+            border: 1px solid #23384c;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .task-category-header {
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: bold;
+            color: #e1f5fe;
+            user-select: none;
+            border-left: 4px solid #2196f3;
+        }
+
+        .task-category-header::after {
+            content: "▶";
+            font-size: 0.85rem;
+            color: #81d4fa;
+            transition: transform 0.2s;
+        }
+
+        .task-category-card.open .task-category-header::after {
+            transform: rotate(90deg);
+        }
+
+        .task-category-body {
+            display: none;
+            padding: 12px 14px;
+            border-top: 1px solid #1e3245;
+            background: #101923;
+        }
+
+        .task-category-card.open .task-category-body {
+            display: block;
+        }
+
+        .task-item {
+            background: #162230;
+            border: 1px solid #24384c;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        .task-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .task-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .task-item-title {
+            font-weight: bold;
+            color: #ffb74d;
+            font-size: 1rem;
+        }
+
+        .task-item-content {
+            white-space: pre-wrap;
+            line-height: 1.5;
+            color: #d1e8ff;
+            font-size: 0.95rem;
+        }
+
+        .task-edit-btn {
+            background: #1b2e40;
+            border: 1px solid #355878;
+            color: #81d4fa;
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .task-delete-btn {
+            background: #2a1a1a;
+            border: 1px solid #552222;
+            color: #ff6b6b;
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .task-add-form {
+            background: #141f2b;
+            border: 1px dashed #2c445e;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 14px;
+        }
+
+        .task-add-form h4 {
+            margin: 0 0 10px 0;
+            font-size: 0.95rem;
+            color: #81d4fa;
+        }
+
+        .task-add-form input, .task-add-form textarea {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 8px;
+            background: #0d151e;
+            border: 1px solid #283d54;
+            color: #fff;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 0.9rem;
+        }
+
+        .task-add-btn {
+            width: 100%;
+            padding: 8px;
+            background: #0288d1;
+            color: #fff;
+            border: none;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .task-bulk-btn {
+            width: 100%;
+            padding: 8px;
+            margin-top: 8px;
+            background: #1b3a57;
+            color: #e1f5fe;
+            border: 1px solid #4fc3f7;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* --- メインコンテンツ --- */
+        .controls-wrapper {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .char-selector-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .char-select {
+            width: 100%;
+            padding: 12px 10px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            background: #252525;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            border-radius: 8px;
+            box-sizing: border-box;
+            cursor: pointer;
+        }
+
+        .char-action-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .char-select-btn {
+            flex: 1 1 auto;
+            min-width: 64px;
+            background: #2a2a2a;
+            color: var(--text-sub);
+            border: 1px solid var(--border-color);
+            padding: 10px 10px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .char-select-btn:hover {
+            border-color: var(--accent-color);
+            color: #fff;
+        }
+
+        .char-select-btn.danger {
+            background: #2a1818;
+            border-color: #5a2828;
+            color: #ff8a80;
+        }
+
+        .char-select-btn.danger:hover {
+            border-color: var(--danger-color);
+            color: #ff5252;
+        }
+
+        .section-switch-container {
+            display: flex;
+            background: #222;
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 12px;
+            gap: 4px;
+            overflow-x: auto;
+        }
+
+        .section-switch-btn {
+            flex: 1;
+            background: transparent;
+            color: var(--text-sub);
+            border: none;
+            padding: 10px 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .section-switch-btn.active {
+            background: var(--accent-color);
+            color: #000;
+        }
+
+        .filter-container {
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .filter-title {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .tag-filter-row {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #333;
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .tag-filter-label {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+            margin-right: 4px;
+        }
+
+        .filter-btn {
+            background: #2a2a2a;
+            color: #ccc;
+            border: 1px solid #444;
+            padding: 7px 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: #333;
+            color: var(--accent-color);
+            border-color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .filter-btn.tag-btn {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .filter-btn.toggle-btn.active {
+            background: #2d3e50;
+            border-color: var(--info-color);
+            color: #fff;
+        }
+
+        .filter-btn.reset-all-btn {
+            margin-left: auto;
+            background: #3a2222;
+            border-color: #663333;
+            color: #ff9999;
+        }
+
+        .search-box-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            padding-right: 60px;
+            font-size: 17px;
+            background: #252525;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .search-shortcut-badge {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #333;
+            border: 1px solid #555;
+            color: var(--text-sub);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            pointer-events: none;
+            font-family: monospace;
+        }
+
+        .overall-progress-banner {
+            background: #1a261a;
+            border: 1px solid #2e7d32;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .overall-progress-title {
+            font-size: 0.95rem;
+            color: #81c784;
+        }
+
+        .overall-progress-stats {
+            font-size: 1.1rem;
+            color: #a5d6a7;
+        }
+
+        .category-group {
+            background: #181818;
+            border: 1px solid #2a2a2a;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .category-header {
+            background: var(--cat-header-bg, #2d1a00);
+            color: var(--accent-color);
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin: 0;
+            border-left: 5px solid var(--accent-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .category-title-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+            flex-grow: 1;
+        }
+
+        .category-title-area::after {
+            content: "▶";
+            font-size: 0.85rem;
+            color: var(--text-sub);
+        }
+
+        .category-group:not(.collapsed) .category-title-area::after {
+            content: "▼";
+        }
+
+        .category-group.collapsed .category-content {
+            display: none;
+        }
+
+        .category-group:not(.collapsed) .category-header {
+            margin-bottom: 12px;
+        }
+
+        .category-actions {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .cat-action-btn {
+            background: var(--cat-sub-bg, #402400);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .cat-action-btn.reset-btn {
+            border-color: #ff9800;
+            color: #ffcc80;
+        }
+
+        .category-count {
+            font-size: 0.9rem;
+            background: var(--cat-sub-bg, #402400);
+            padding: 2px 8px;
+            border-radius: 10px;
+            color: var(--accent-color);
+        }
+
+        .category-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 850px) {
+            .category-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .card, .card-info {
+            position: relative;
+            border-radius: 8px;
+            padding: 14px;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+        }
+
+        .card.done {
+            background: var(--card-done-bg);
+            border-color: var(--border-done);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .card-actions-top {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .action-icon-btn {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: var(--text-sub);
+            font-size: 0.85rem;
+            cursor: pointer;
+            padding: 3px 7px;
+            border-radius: 4px;
+        }
+
+        .action-icon-btn.delete {
+            color: #ff5252;
+            border-color: #552222;
+        }
+
+        .action-icon-btn.reset-card {
+            color: #ffb74d;
+            border-color: #664411;
+        }
+
+        .combo-num {
+            font-size: 0.9rem;
+            font-weight: bold;
+            background: #333;
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 4px;
+        }
+
+        .card.done .combo-num {
+            background: #2e7d32;
+        }
+
+        .meta-badges {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 6px 0 8px 0;
+        }
+
+        .meta-badge {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: bold;
+            background: #282828;
+            border: 1px solid #444;
+            color: #ddd;
+        }
+
+        .meta-badge.dmg {
+            background: #2e1d14;
+            border-color: #ff7043;
+            color: #ffab91;
+        }
+
+        .meta-badge.gauge {
+            background: #14262e;
+            border-color: #29b6f6;
+            color: #81d4fa;
+        }
+
+        .meta-badge.tag {
+            background: #231f2e;
+            border-color: #7e57c2;
+            color: #d1c4e9;
+            cursor: pointer;
+        }
+
+        .checks-container {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+            background: #252525;
+            padding: 7px 11px;
+            border-radius: 18px;
+            border: 1px solid #444;
+        }
+
+        .checks-label-text {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            font-weight: bold;
+            margin-right: 4px;
+        }
+
+        .step-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 4px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .step-checkbox:checked {
+            background: var(--done-color);
+            border-color: var(--done-color);
+        }
+
+        .recipe {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #ffffff;
+            font-weight: bold;
+            word-break: break-word;
+            margin-bottom: 8px;
+            white-space: pre-wrap;
+        }
+
+        .card.done .recipe {
+            color: #b8dbb9;
+        }
+
+        .combo-okizeme {
+            font-size: 0.95rem;
+            color: #b0c4de;
+            background: #18222a;
+            border-left: 3px solid var(--info-color);
+            padding: 8px 10px;
+            border-radius: 4px;
+            margin-top: 8px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+
+        .arrow {
+            color: var(--accent-color);
+            margin: 0 3px;
+        }
+
+        .card-info {
+            background: #18222a;
+            border: 1px solid #1e3a50;
+        }
+
+        .card-info.matchup-card {
+            background: #231824;
+            border-color: #4a234e;
+        }
+        .card-info.matchup-card .info-title {
+            color: #ce93d8;
+        }
+        .card-info.matchup-card .info-body {
+            border-top-color: #4a234e;
+        }
+
+        .info-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-title {
+            font-weight: bold;
+            color: var(--info-color);
+            font-size: 1.05rem;
+            cursor: pointer;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+        }
+
+        .info-title::after {
+            content: "▶";
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            margin-left: 8px;
+        }
+
+        .card-info:not(.collapsed) .info-title::after {
+            content: "▼";
+        }
+
+        .card-info.collapsed .info-body {
+            display: none;
+        }
+
+        .info-body {
+            display: block;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #28445a;
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #d0e0f0;
+            white-space: pre-wrap;
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: var(--text-sub);
+            padding: 24px 10px;
+            font-size: 1rem;
+            grid-column: 1 / -1;
+        }
+
+        .add-form, .backup-section {
+            background: #1a1a1a;
+            border: 1px dashed #555;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 25px;
+        }
+
+        .add-form h3, .backup-section h3 {
+            margin: 0 0 12px 0;
+            font-size: 1.1rem;
+            color: var(--accent-color);
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 600px) {
+            .form-row-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .add-form input, .add-form select, .add-form textarea {
+            width: 100%;
+            padding: 11px;
+            margin-bottom: 10px;
+            background: #252525;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .add-form textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.05rem;
+        }
+
+        .backup-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        @media (min-width: 600px) {
+            .backup-buttons {
+                flex-direction: row;
+            }
+        }
+
+        .backup-btn {
+            flex: 1 1 180px;
+            padding: 12px;
+            background: #2a2a2a;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .backup-btn.primary {
+            background: #1976d2;
+            border-color: #2196f3;
+        }
+
+        .backup-btn.accent {
+            background: #3a2600;
+            border-color: var(--accent-color);
+            color: #ffcc80;
+            font-weight: bold;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        .modal-content {
+            background: #1a1a1a;
+            border: 1px solid var(--accent-color);
+            border-radius: 10px;
+            padding: 20px;
+            width: 100%;
+            max-width: 640px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+        .modal-content h3 {
+            margin-top: 0;
+            color: var(--accent-color);
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        .modal-content label {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+        .modal-content input, .modal-content select, .modal-content textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            background: #252525;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        .modal-content textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .modal-btn {
+            flex: 1;
+            padding: 11px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+        }
+        .modal-btn.cancel {
+            background: #333;
+            color: #ccc;
+        }
+        .modal-btn.save {
+            background: var(--accent-color);
+            color: #000;
+        }
+        .bulk-help {
+            background: #202020;
+            border: 1px solid #383838;
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        .bulk-preview-box {
+            background: #141414;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 0.85rem;
+            color: #cfd8dc;
+            margin-bottom: 12px;
+            max-height: 140px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body id="bodyRoot">
+
+    <div class="app-container">
+        <h1>STREET FIGHTER 6 辞書</h1>
+
+        <div class="offline-status-bar" id="offlineStatusBar">
+            <span id="offlineStatusText">📶 オフラインキャッシュ状態を確認中...</span>
+            <button class="cat-action-btn" onclick="refreshOfflineCache()">キャッシュ更新</button>
+        </div>
+
+        <!-- 🎯 本日の課題と目標（全体共通マネージャー） -->
+        <div class="global-manager-container">
+            <div class="global-manager-title">🎯 本日の課題と目標（全体共通マネージャー）</div>
+            <div class="goal-box">
+                <div class="goal-box-title">■ 本日のフリーメモ・意識目標</div>
+                <textarea id="globalFreeGoalInput" class="goal-textarea" placeholder="目指せハイマス！！" oninput="saveGlobalFreeGoal()"></textarea>
+            </div>
+            <div id="globalTasksContainer"></div>
+            <div class="task-add-form">
+                <h4>＋ 課題の追加</h4>
+                <input type="text" id="newTaskCat" placeholder="カテゴリー名 (例: 最優先で習得・練習すべきこと)">
+                <input type="text" id="newTaskTitle" placeholder="課題タイトル (例: 起き攻めの徹底)">
+                <textarea id="newTaskDetail" placeholder="詳細・メモを入力..." style="height: 50px;"></textarea>
+                <button class="task-add-btn" onclick="addGlobalTask()">課題を追加</button>
+                <button class="task-bulk-btn" onclick="openBulkTaskImportModal()">📦 課題をまとめて追加</button>
+            </div>
+        </div>
+
+        <div class="controls-wrapper">
+            <div class="char-selector-container">
+                <select id="charSelect" class="char-select" onchange="onCharSelectChange(this.value)"></select>
+                <div class="char-action-row">
+                    <button class="char-select-btn" onclick="moveCurrentCharacter(-1)" title="前へ移動">◀</button>
+                    <button class="char-select-btn" onclick="moveCurrentCharacter(1)" title="次へ移動">▶</button>
+                    <button class="char-select-btn" id="btnRenameChar" onclick="promptRenameCharacter()">✏️名前変更</button>
+                    <button class="char-select-btn danger" id="btnDeleteChar" onclick="deleteCurrentCharacter()">🗑削除</button>
+                    <button class="char-select-btn" onclick="promptAddCharacter()">＋追加</button>
+                </div>
+            </div>
+
+            <div class="section-switch-container" id="sectionSwitchContainer">
+                <button class="section-switch-btn active" id="btnSwitchCombo" onclick="setActiveSection('combo')">コンボレシピ</button>
+                <button class="section-switch-btn" id="btnSwitchInfo" onclick="setActiveSection('info')">解説・立ち回り</button>
+                <button class="section-switch-btn" id="btnSwitchMatchup" onclick="setActiveSection('matchup')">キャラ対策</button>
+                <button class="section-switch-btn" id="btnSwitchFrame" onclick="setActiveSection('frame')">フレーム・技表</button>
+            </div>
+
+            <div class="filter-container" id="filterContainerBox">
+                <div class="filter-title">絞り込みフィルター & 機能</div>
+                <div class="filter-buttons" id="statusFilterButtons">
+                    <button class="filter-btn active" onclick="setStatusFilter('all', this)">すべて表示</button>
+                    <button class="filter-btn" onclick="setStatusFilter('todo', this)">未完了</button>
+                    <button class="filter-btn" onclick="setStatusFilter('done', this)">完了</button>
+                    <button class="filter-btn toggle-btn" id="btnCollapseDone" onclick="toggleCollapseDone()">🙈 完了済みを折りたたむ</button>
+                    <button class="filter-btn reset-all-btn" onclick="resetAllCombosForCurrentChar()">🔄 全リセット</button>
+                </div>
+                <div class="tag-filter-row" id="tagFilterRow" style="display:none;"></div>
+            </div>
+
+            <div class="search-box-wrapper">
+                <input type="text" id="searchInput" class="search-box" placeholder="キーワード検索 (例: 屈中K, 起き攻め, #画面端, 3000)..." oninput="applyFilters()">
+                <span class="search-shortcut-badge">/</span>
+            </div>
+        </div>
+
+        <div id="overallProgressContainer" class="overall-progress-banner" style="display:none;">
+            <div class="overall-progress-title">🎯 コンボマスター達成度</div>
+            <div id="overallProgressText" class="overall-progress-stats">0 / 0 完了 (0%)</div>
+        </div>
+
+        <div id="mainContentContainer"></div>
+
+        <div class="add-form">
+            <h3 id="formTitle">＋ 新しいメモ・解説の追加</h3>
+            <select id="newType" onchange="toggleFormType()">
+                <option value="combo">コンボレシピ ＋ 起き攻め</option>
+                <option value="info">解説・立ち回り</option>
+                <option value="matchup">キャラ対策</option>
+                <option value="frame">フレーム・技表</option>
+            </select>
+            <input type="text" id="newCatInput" list="catListOptions" placeholder="カテゴリー名 (例: 小技、中足ラッシュ、画面端)">
+            <datalist id="catListOptions"></datalist>
+            <input type="text" id="newTitle" placeholder="タイトル">
+            <div class="form-row-2" id="newMetaRow">
+                <input type="text" id="newDamage" placeholder="ダメージ (例: 2850 / リーサル用)">
+                <input type="text" id="newGauge" placeholder="ゲージ効率 (例: D3本消費 / 節約 / 回収◎)">
+            </div>
+            <input type="text" id="newTags" placeholder="タグ（カンマ区切り 例: 中央, 運び, 画面端, SA1〆）">
+            <textarea id="newRecipe" placeholder="内容やレシピを入力..."></textarea>
+            <textarea id="newOkizeme" placeholder="起き攻め・シチュエーションを入力 (任意)..."></textarea>
+            <button class="add-btn" id="addBtn" onclick="addCustomItem()">追加する</button>
+        </div>
+
+        <!-- 📱 バックアップ・データ管理 -->
+        <div class="backup-section">
+            <h3>データ管理・一括追加（復元・読込は既存データへ追記マージ）</h3>
+            <div class="backup-buttons">
+                <button class="backup-btn accent" onclick="openBulkCharImportModal()">👥 キャラをまとめて追加</button>
+                <button class="backup-btn accent" onclick="openBulkImportModal()">📦 項目別にまとめて追加</button>
+                <button class="backup-btn primary" onclick="copyDataToClipboard()">📋 バックアップコピー</button>
+                <button class="backup-btn" onclick="openTextImportModal()">📥 テキスト復元（追記）</button>
+                <button class="backup-btn" onclick="exportData()">💾 JSON保存</button>
+                <button class="backup-btn" onclick="document.getElementById('importFile').click()">📂 JSON読込（追記）</button>
+                <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(event)">
+            </div>
+        </div>
+    </div>
+
+    <!-- 📦 課題一括追加モーダル -->
+    <div id="bulkTaskImportModal" class="modal-overlay" onclick="onModalOverlayClick(event, closeBulkTaskImportModal)">
+        <div class="modal-content">
+            <h3>📦 課題をまとめて追加</h3>
+
+            <label>デフォルトカテゴリー名（未指定時に使用）</label>
+            <input type="text" id="bulkTaskDefaultCat" placeholder="例: 最優先で習得・練習すべきこと" oninput="updateBulkTaskPreview()">
+
+            <label>入力形式</label>
+            <select id="bulkTaskFormatSelect" onchange="updateBulkTaskFormatUI()">
+                <option value="auto">自動判別（JSON配列 / 区切りテキスト / ブロック）</option>
+                <option value="json">JSON配列（[{"cat":"...","title":"...","detail":"..."}]）</option>
+                <option value="pipe">区切りテキスト（カテゴリー | タイトル | 詳細）</option>
+                <option value="block">ブロックテキスト（--- で区切る）</option>
+            </select>
+
+            <div class="bulk-help" id="bulkTaskHelpText"></div>
+
+            <label>貼り付けデータ</label>
+            <textarea id="bulkTaskInputText" style="height: 200px; font-family: monospace; font-size: 0.9rem;" oninput="updateBulkTaskPreview()"></textarea>
+
+            <label>取り込みプレビュー（重複は自動スキップ）</label>
+            <div class="bulk-preview-box" id="bulkTaskPreviewBox">0件</div>
+
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeBulkTaskImportModal()">キャンセル</button>
+                <button class="modal-btn save" onclick="executeBulkTaskImport()">まとめて追加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 👥 キャラ一括追加モーダル -->
+    <div id="bulkCharImportModal" class="modal-overlay" onclick="onModalOverlayClick(event, closeBulkCharImportModal)">
+        <div class="modal-content">
+            <h3>👥 キャラをまとめて追加</h3>
+
+            <label>入力形式</label>
+            <select id="bulkCharFormatSelect" onchange="updateBulkCharFormatUI()">
+                <option value="json">JSON配列（キャラ＋コンボ/メモ一括）</option>
+                <option value="names">キャラ名リスト（1行1キャラ・空作成）</option>
+                <option value="block">ブロック形式（=== キャラ名 === で区切る）</option>
+            </select>
+
+            <div class="bulk-help" id="bulkCharHelpText"></div>
+
+            <label>貼り付けデータ</label>
+            <textarea id="bulkCharInputText" style="height: 210px; font-family: monospace; font-size: 0.9rem;" oninput="updateBulkCharPreview()"></textarea>
+
+            <label>取り込みプレビュー</label>
+            <div class="bulk-preview-box" id="bulkCharPreviewBox">0キャラ</div>
+
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeBulkCharImportModal()">キャンセル</button>
+                <button class="modal-btn save" onclick="executeBulkCharImport()">まとめて追加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 📦 項目別一括追加モーダル -->
+    <div id="bulkImportModal" class="modal-overlay" onclick="onModalOverlayClick(event, closeBulkImportModal)">
+        <div class="modal-content">
+            <h3>📦 項目別にまとめて追加</h3>
+
+            <label>対象キャラクター</label>
+            <select id="bulkCharSelect" onchange="updateBulkPreview()"></select>
+
+            <label>追加先の項目（セクション）</label>
+            <select id="bulkTypeSelect" onchange="updateBulkPreview()">
+                <option value="combo">コンボレシピ ＋ 起き攻め</option>
+                <option value="info">解説・立ち回り</option>
+                <option value="matchup">キャラ対策</option>
+                <option value="frame">フレーム・技表</option>
+            </select>
+
+            <label>デフォルトカテゴリー名（未指定時に使用）</label>
+            <input type="text" id="bulkDefaultCat" placeholder="例: 中足ラッシュ、画面端、確定反撃" oninput="updateBulkPreview()">
+
+            <label>入力形式</label>
+            <select id="bulkFormatSelect" onchange="updateBulkFormatUI()">
+                <option value="auto">自動判別（JSON配列 / 区切りテキスト / ブロック）</option>
+                <option value="json">JSON配列（[...]）</option>
+                <option value="pipe">区切りテキスト（カテゴリー | タイトル | レシピ | 起き攻め）</option>
+                <option value="block">ブロックテキスト（--- で区切る）</option>
+            </select>
+
+            <div class="bulk-help" id="bulkHelpText"></div>
+
+            <label>貼り付けデータ</label>
+            <textarea id="bulkInputText" style="height: 200px; font-family: monospace; font-size: 0.9rem;" oninput="updateBulkPreview()"></textarea>
+
+            <label>取り込みプレビュー（重複は自動スキップ）</label>
+            <div class="bulk-preview-box" id="bulkPreviewBox">0件</div>
+
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeBulkImportModal()">キャンセル</button>
+                <button class="modal-btn save" onclick="executeBulkImport()">まとめて追加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 課題編集用モーダル -->
+    <div id="editTaskModal" class="modal-overlay" onclick="onModalOverlayClick(event, closeEditTaskModal)">
+        <div class="modal-content">
+            <h3>✏️ 課題の編集</h3>
+            <input type="hidden" id="editTaskId">
+            <label>カテゴリー名</label>
+            <input type="text" id="editTaskCatInput">
+            <label>課題タイトル</label>
+            <input type="text" id="editTaskTitleInput">
+            <label>詳細・メモ</label>
+            <textarea id="editTaskDetailInput"></textarea>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeEditTaskModal()">キャンセル</button>
+                <button class="modal-btn save" onclick="saveEditedTask()">保存する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- データ編集用モーダル -->
+    <div id="editModal" class="modal-overlay" onclick="onModalOverlayClick(event, closeEditModal)">
+        <div class="modal-content">
+            <h3>✏️ データの編集</h3>
+            <input type="hidden" id="editItemId">
+            <label>セクション / タイプ変更</label>
+            <select id="editTypeInput">
+                <option value="combo">コンボレシピ</option>
+                <option value="info">解説・立ち回り</option>
+                <option value="matchup">キャラ対策</option>
+                <option value="frame">フレーム・技表</option>
+            </select>
+            <label>タイトル</label>
+            <input type="text" id="editTitleInput">
+            <div class="form-row-2">
+                <div>
+                    <label>ダメージ</label>
+                    <input type="text" id="editDamageInput" placeholder="例: 2850">
+                </div>
+                <div>
+                    <label>ゲージ効率</label>
+                    <input type="text" id="editGaugeInput" placeholder="例: D3本 / 節約">
+                </div>
+            </div>
+            <label>タグ（カンマ区切り）</label>
+            <input type="text" id="editTagsInput" placeholder="例: 中央, 画面端, 運び">
+            <label>内容 / レシピ</label>
+            <textarea id="editRecipeInput"></textarea>
+            <label>起き攻め・シチュエーション</label>
+            <textarea id="editOkizemeInput"></textarea>
+            <label>カテゴリー名</label>
+            <input type="text" id="editCatInput">
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeEditModal()">キャンセル</button>
+                <button class="modal-btn save" onclick="saveEditedItem()">保存する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- バックアップ復元モーダル -->
+    <div id="textImportModal" class="modal-overlay" onclick="onModalOverlayClick(event, closeTextImportModal)">
+        <div class="modal-content">
+            <h3>📥 バックアップテキストの復元（既存データへ追記）</h3>
+            <label>バックアップJSONを貼り付け（重複は自動スキップされます）</label>
+            <textarea id="importTextInput"></textarea>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeTextImportModal()">キャンセル</button>
+                <button class="modal-btn save" onclick="restoreFromText()">追記して復元</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fixedTopCategories = ["共通アクション", "トレモメニュー", "用語欄"];
+        const categoryThemes = {
+            "共通アクション": { accent: "#00bcd4", headerBg: "#002228", subBg: "#004d40" },
+            "トレモメニュー": { accent: "#ec407a", headerBg: "#331222", subBg: "#880e4f" },
+            "用語欄": { accent: "#ab47bc", headerBg: "#2a1233", subBg: "#4a148c" },
+            "default": { accent: "#ff9800", headerBg: "#2d1a00", subBg: "#402400" }
+        };
+
+        const defaultData = {
+            "共通アクション": [
+                { type: "info", id: "common_info_1", cat: "守り・切り返し", title: "投げ抜け・シミーの基本意識", tags: ["守り", "シミー"], recipe: "・重ねには遅らせグラップ\n・シミーで投げスカしから高火力反撃" },
+                { type: "info", id: "common_info_2", cat: "ゲージ管理", title: "バーンアウト回避の基準", tags: ["ゲージ", "立ち回り"], recipe: "・Dゲージが2本を切ったら無理にCRしない\n・回復待ちの時は強気に前ステや前歩きを抑え、対空と弾に集中する" }
+            ],
+            "トレモメニュー": [
+                { type: "info", id: "tremo_1", cat: "練習メニュー", title: "毎日の基本メニュー", tags: ["日課"], recipe: "1. 対空練習（左右各10回）\n2. キャンセルラッシュ確認\n3. 画面端起き攻め\n4. インパクト返し" }
+            ],
+            "用語欄": [
+                { type: "info", id: "glossary_1", cat: "基本用語", title: "CR / 生R / Dリバ", tags: ["用語"], recipe: "CR: キャンセルラッシュ / 生R: 生ラッシュ / Dリバ: ドライブ・リバーサル" }
+            ],
+            "ルーク": [
+                { type: "combo", id: "luke_c_1", cat: "小技始動", title: "屈弱P×3 ノーゲージ基本", damage: "約1200", gauge: "ノーゲージ", tags: ["中央", "基本", "小技"], recipe: "屈弱P→屈弱P→屈弱P→弱フラッシュナックル", okizeme: "前ステから有利フレームで状況良し。距離が離れにくい時は投げと打撃の択。" },
+                { type: "combo", id: "luke_c_2", cat: "中足ラッシュ", title: "屈中K CR 基本ルート", damage: "約2500", gauge: "D3本消費", tags: ["中央", "運び", "CR"], recipe: "屈中K→CR→屈中P→屈強P→J中フラッシュナックル→J弱フラッシュナックル", okizeme: "前ステから起き攻めへ。画面端が近ければ運び重視でJ強フラ締め。" },
+                { type: "matchup", id: "mu_01_01", cat: "キャラ対策", title: "溜め強フラッシュにインパクト", tags: ["対策"], recipe: "・立ち強Pや生ラッシュ後の溜め強フラを見てからインパクト" }
+            ],
+            "リュウ": [],
+            "ジェイミー": [],
+            "春麗": [],
+            "ガイル": [],
+            "キンバリー": [],
+            "ジュリ": [],
+            "ケン": [],
+            "ブランカ": [],
+            "ダルシム": [],
+            "エドモンド本田": [],
+            "ディージェイ": [],
+            "マノン": [],
+            "マリーザ": [],
+            "JP": [],
+            "ザンギエフ": [],
+            "リリー": [],
+            "キャミィ": [],
+            "ラシード": [],
+            "A.K.I.": [],
+            "エド": [],
+            "豪鬼": [
+                { type: "combo", id: "akuma_c_1", cat: "小技始動", title: "屈弱P×2 運び・起き攻め重視", damage: "約1200", gauge: "ノーゲージ", tags: ["中央", "基本", "小技"], recipe: "屈弱P→屈弱P→弱竜巻斬空脚", okizeme: "前ステで+3F〜+4F状況。投げと打撃の二択。" },
+                { type: "combo", id: "akuma_c_2", cat: "中足ラッシュ", title: "屈中K CR 基本ルート", damage: "約2600", gauge: "D3本消費", tags: ["中央", "CR", "基本"], recipe: "屈中K→CR→立ち強P→強竜巻斬空脚", okizeme: "相手を運んで起き攻め状況が良好。リーサル時は強昇竜やSAへ繋ぐ。" },
+                { type: "combo", id: "akuma_c_3", cat: "画面端", title: "画面端 高火力・SA締め", damage: "約4200", gauge: "D2本/SA3", tags: ["画面端", "高火力", "リーサル"], recipe: "立ち強P→OD百鬼襲→OD百鬼豪斬→強豪昇龍拳→SA3", okizeme: "倒し切り（リーサル）用。ゲージ温存したい時は強竜巻や百鬼で状況重視。" }
+            ],
+            "ベガ": [],
+            "テリー": [],
+            "不知火舞": [],
+            "エレナ": [],
+            "サガット": [],
+            "C.ヴァイパー": [],
+            "アレックス": [],
+            "イングリッド": [],
+            "ヤスミン": [],
+            "アルジュン": [],
+            "ティファ": [],
+            "ボシュ": []
+        };
+
+        const defaultGlobalTasks = [
+            { id: "gt_init_1", cat: "最優先で習得・練習すべきこと", title: "起き攻めの徹底", detail: "打撃重ね・投げ・シミーの選択肢を反復する。" }
+        ];
+
+        // 起動時は「共通アクション」を初期表示にする
+        let currentCharacter = "共通アクション";
+        let activeSection = "info";
+        let currentStatusFilter = "all";
+        let currentTagFilter = "";
+        let isDoneCollapsed = false;
+        let openedCategories = new Set();
+        let openedTaskCategories = new Set();
+
+        const SW_CACHE_NAME = 'sf6-dict-cache-v2';
+
+        /* --- ユーティリティ --- */
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatRecipeHtml(str) {
+            return escapeHtml(str).replace(/→/g, '<span class="arrow">→</span>');
+        }
+
+        function parseTagsInput(raw) {
+            if (Array.isArray(raw)) {
+                return [...new Set(raw.map(t => String(t).replace(/^#/, '').trim()).filter(Boolean))];
+            }
+            if (!raw) return [];
+            return [...new Set(String(raw).split(/[,、\s]+/).map(t => t.replace(/^#/, '').trim()).filter(Boolean))];
+        }
+
+        function onModalOverlayClick(event, closeFn) {
+            if (event.target === event.currentTarget) closeFn();
+        }
+
+        function closeAllModals() {
+            document.querySelectorAll('.modal-overlay').forEach(el => {
+                el.style.display = 'none';
+            });
+        }
+
+        /* --- オフライン対応（Manifest + Service Worker） --- */
+        function setupOfflineSupport() {
+            const statusEl = document.getElementById('offlineStatusText');
+            const isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+
+            try {
+                const manifest = {
+                    name: "STREET FIGHTER 6 辞書",
+                    short_name: "SF6辞書",
+                    start_url: ".",
+                    display: "standalone",
+                    background_color: "#121212",
+                    theme_color: "#121212"
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = URL.createObjectURL(manifestBlob);
+                document.head.appendChild(link);
+            } catch (_) {}
+
+            if (!('serviceWorker' in navigator) || !isSecure) {
+                statusEl.textContent = navigator.onLine
+                    ? '⚠️ ローカルファイル起動中（PWAキャッシュはHTTPS/GitHub Pagesで有効）'
+                    : '📴 オフライン中（端末内データで動作中）';
+                return;
+            }
+
+            const pageUrl = location.href.split('#')[0];
+            const swCode = `
+                const CACHE_NAME = '${SW_CACHE_NAME}';
+                const FALLBACK_URL = ${JSON.stringify(pageUrl)};
+                self.addEventListener('install', (event) => {
+                    event.waitUntil(
+                        caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', FALLBACK_URL])).catch(() => {})
+                    );
+                    self.skipWaiting();
+                });
+                self.addEventListener('activate', (event) => {
+                    event.waitUntil(
+                        caches.keys().then((keys) => Promise.all(
+                            keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+                        ))
+                    );
+                    self.clients.claim();
+                });
+                self.addEventListener('message', (event) => {
+                    if (event.data && event.data.type === 'CACHE_SELF') {
+                        caches.open(CACHE_NAME).then((cache) => cache.add(FALLBACK_URL)).catch(() => {});
+                    }
+                });
+                self.addEventListener('fetch', (event) => {
+                    if (event.request.method !== 'GET') return;
+                    event.respondWith(
+                        fetch(event.request).then((res) => {
+                            if (res && res.ok) {
+                                const copy = res.clone();
+                                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                            }
+                            return res;
+                        }).catch(() => caches.match(event.request).then((cached) => cached || caches.match(FALLBACK_URL) || caches.match('./')))
+                    );
+                });
+            `;
+
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(swBlob);
+
+            navigator.serviceWorker.register(swUrl)
+                .then((reg) => {
+                    if (reg.active) reg.active.postMessage({ type: 'CACHE_SELF' });
+                    updateOnlineStatusText(true);
+                })
+                .catch(() => updateOnlineStatusText(false));
+
+            window.addEventListener('online', () => updateOnlineStatusText(true));
+            window.addEventListener('offline', () => updateOnlineStatusText(true));
+        }
+
+        function updateOnlineStatusText(swReady) {
+            const statusEl = document.getElementById('offlineStatusText');
+            if (navigator.onLine) {
+                statusEl.textContent = swReady
+                    ? '✅ オフライン対応有効（オンライン・キャッシュ同期済み）'
+                    : '🌐 オンライン中';
+            } else {
+                statusEl.textContent = '📴 オフラインモードで動作中（保存済みデータ利用可能）';
+            }
+        }
+
+        function refreshOfflineCache() {
+            if (!('caches' in window)) {
+                alert('この環境ではキャッシュAPIが利用できません。');
+                return;
+            }
+            const pageUrl = location.href.split('#')[0];
+            caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+                .then(() => fetch(pageUrl, { cache: 'reload' }))
+                .then((res) => {
+                    if (res.ok && 'caches' in window) {
+                        return caches.open(SW_CACHE_NAME).then((cache) => cache.put(pageUrl, res));
+                    }
+                })
+                .then(() => alert('オフラインキャッシュを更新しました。'))
+                .catch(() => alert('更新できませんでした（オフライン中の可能性があります）。'));
+        }
+
+        function normalizeText(str) {
+            return (str || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        }
+
+        function safeParseArray(raw) {
+            if (!raw) return [];
+            if (Array.isArray(raw)) return raw;
+            try {
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function safeParseObject(raw) {
+            if (!raw) return {};
+            if (typeof raw === 'object' && !Array.isArray(raw)) return raw;
+            try {
+                const parsed = JSON.parse(raw);
+                return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+            } catch {
+                return {};
+            }
+        }
+
+        function getCategoryStateKey(catName) {
+            return `${currentCharacter}::${activeSection}::${catName}`;
+        }
+
+        function applyTheme(charName) {
+            const theme = categoryThemes[charName] || categoryThemes["default"];
+            document.documentElement.style.setProperty('--accent-color', theme.accent);
+            document.documentElement.style.setProperty('--cat-header-bg', theme.headerBg);
+            document.documentElement.style.setProperty('--cat-sub-bg', theme.subBg);
+        }
+
+        function getRenamedCharsMap() {
+            return safeParseObject(localStorage.getItem('sf6_renamed_chars'));
+        }
+
+        function getCharacterList() {
+            const savedChars = safeParseArray(localStorage.getItem('sf6_characters'));
+            const renamedMap = getRenamedCharsMap();
+            const hiddenChars = safeParseArray(localStorage.getItem('sf6_hidden_chars'));
+            const baseChars = Object.keys(defaultData)
+                .filter(c => !fixedTopCategories.includes(c) && !hiddenChars.includes(c))
+                .map(c => renamedMap[c] || c);
+            const customOrder = safeParseArray(localStorage.getItem('sf6_char_order'));
+            const set = new Set([...baseChars, ...savedChars].filter(c => !hiddenChars.includes(c)));
+            const ordered = customOrder.filter(c => set.has(c));
+            set.forEach(c => { if (!ordered.includes(c)) ordered.push(c); });
+            return [...fixedTopCategories, ...ordered];
+        }
+
+        function saveCharacterOrder(chars) {
+            localStorage.setItem('sf6_char_order', JSON.stringify(chars.filter(c => !fixedTopCategories.includes(c))));
+        }
+
+        function moveCurrentCharacter(direction) {
+            const chars = getCharacterList().filter(c => !fixedTopCategories.includes(c));
+            const idx = chars.indexOf(currentCharacter);
+            const target = idx + direction;
+            if (idx === -1 || target < 0 || target >= chars.length) return;
+            [chars[idx], chars[target]] = [chars[target], chars[idx]];
+            saveCharacterOrder(chars);
+            initCharSelector();
+        }
+
+        function promptRenameCharacter() {
+            if (fixedTopCategories.includes(currentCharacter)) return;
+            const oldName = currentCharacter;
+            const input = prompt(`「${oldName}」の新しい名前:`, oldName);
+            if (!input || !input.trim() || input.trim() === oldName) return;
+            const newName = input.trim();
+            if (getCharacterList().includes(newName)) { alert("同名のキャラが存在します。"); return; }
+
+            const oldCustom = localStorage.getItem(`custom_${oldName}`);
+            if (oldCustom !== null) { localStorage.setItem(`custom_${newName}`, oldCustom); localStorage.removeItem(`custom_${oldName}`); }
+            const oldOrder = localStorage.getItem(`order_${oldName}`);
+            if (oldOrder !== null) { localStorage.setItem(`order_${newName}`, oldOrder); localStorage.removeItem(`order_${oldName}`); }
+
+            const renamed = getRenamedCharsMap();
+            let origKey = oldName;
+            for (const [k, v] of Object.entries(renamed)) { if (v === oldName) origKey = k; }
+            if (defaultData[origKey]) { renamed[origKey] = newName; localStorage.setItem('sf6_renamed_chars', JSON.stringify(renamed)); }
+
+            const savedChars = safeParseArray(localStorage.getItem('sf6_characters'));
+            const si = savedChars.indexOf(oldName);
+            if (si !== -1) { savedChars[si] = newName; localStorage.setItem('sf6_characters', JSON.stringify(savedChars)); }
+
+            const order = safeParseArray(localStorage.getItem('sf6_char_order'));
+            const oi = order.indexOf(oldName);
+            if (oi !== -1) { order[oi] = newName; localStorage.setItem('sf6_char_order', JSON.stringify(order)); }
+
+            currentCharacter = newName;
+            initCharSelector();
+        }
+
+        function deleteCurrentCharacter() {
+            if (fixedTopCategories.includes(currentCharacter)) return;
+            const target = currentCharacter;
+            if (!confirm(`「${target}」を削除しますか？`)) return;
+            localStorage.removeItem(`custom_${target}`);
+            localStorage.removeItem(`order_${target}`);
+            const savedChars = safeParseArray(localStorage.getItem('sf6_characters')).filter(c => c !== target);
+            localStorage.setItem('sf6_characters', JSON.stringify(savedChars));
+            const hiddenChars = safeParseArray(localStorage.getItem('sf6_hidden_chars'));
+            const origKey = getOriginalCharKey(target);
+            if (defaultData[origKey] && !hiddenChars.includes(origKey)) {
+                hiddenChars.push(origKey);
+                localStorage.setItem('sf6_hidden_chars', JSON.stringify(hiddenChars));
+            }
+            currentCharacter = "共通アクション";
+            activeSection = "info";
+            currentTagFilter = "";
+            initCharSelector();
+        }
+
+        function promptAddCharacter() {
+            const input = prompt("追加するキャラクター名:");
+            if (!input || !input.trim()) return;
+            const name = input.trim();
+            if (getCharacterList().includes(name)) { alert("既に追加されています。"); return; }
+            const hiddenChars = safeParseArray(localStorage.getItem('sf6_hidden_chars')).filter(c => c !== name);
+            localStorage.setItem('sf6_hidden_chars', JSON.stringify(hiddenChars));
+            const savedChars = safeParseArray(localStorage.getItem('sf6_characters'));
+            savedChars.push(name);
+            localStorage.setItem('sf6_characters', JSON.stringify(savedChars));
+            currentCharacter = name;
+            activeSection = "combo";
+            currentTagFilter = "";
+            initCharSelector();
+        }
+
+        function onCharSelectChange(val) {
+            currentCharacter = val;
+            activeSection = fixedTopCategories.includes(val) ? 'info' : 'combo';
+            currentTagFilter = "";
+            document.getElementById('searchInput').value = '';
+            initCharSelector();
+        }
+
+        function setActiveSection(section) {
+            activeSection = section;
+            currentTagFilter = "";
+            document.getElementById('btnSwitchCombo').classList.toggle('active', section === 'combo');
+            document.getElementById('btnSwitchInfo').classList.toggle('active', section === 'info');
+            document.getElementById('btnSwitchMatchup').classList.toggle('active', section === 'matchup');
+            document.getElementById('btnSwitchFrame').classList.toggle('active', section === 'frame');
+            if (!fixedTopCategories.includes(currentCharacter)) {
+                document.getElementById('newType').value = section;
+            }
+            updateCategoryOptions();
+            applyFilters();
+        }
+
+        function initCharSelector() {
+            applyTheme(currentCharacter);
+            const select = document.getElementById('charSelect');
+            select.innerHTML = '';
+            const chars = getCharacterList();
+            if (!chars.includes(currentCharacter)) currentCharacter = "共通アクション";
+            chars.forEach(char => {
+                const opt = document.createElement('option');
+                opt.value = char;
+                opt.innerText = fixedTopCategories.includes(char) ? `📌 ${char}` : char;
+                opt.selected = (char === currentCharacter);
+                select.appendChild(opt);
+            });
+
+            const isFixed = fixedTopCategories.includes(currentCharacter);
+            document.getElementById('btnRenameChar').style.display = isFixed ? 'none' : 'inline-block';
+            document.getElementById('btnDeleteChar').style.display = isFixed ? 'none' : 'inline-block';
+            document.getElementById('sectionSwitchContainer').style.display = isFixed ? 'none' : 'flex';
+            document.getElementById('newType').style.display = isFixed ? 'none' : 'block';
+            document.getElementById('formTitle').innerText = `＋ 【${currentCharacter}】に新しいメモを追加`;
+
+            setActiveSection(isFixed ? 'info' : activeSection);
+        }
+
+        function getOriginalCharKey(displayName) {
+            if (defaultData[displayName]) return displayName;
+            const renamed = getRenamedCharsMap();
+            for (const [k, v] of Object.entries(renamed)) { if (v === displayName) return k; }
+            return displayName;
+        }
+
+        function getItemsForCurrentChar() {
+            const custom = safeParseArray(localStorage.getItem(`custom_${currentCharacter}`));
+            const origKey = getOriginalCharKey(currentCharacter);
+            const hiddenDefaults = safeParseArray(localStorage.getItem('sf6_hidden_defaults'));
+            const base = (defaultData[origKey] || []).filter(i => !hiddenDefaults.includes(i.id));
+            const all = [...base, ...custom];
+            const order = safeParseArray(localStorage.getItem(`order_${currentCharacter}`));
+            if (order.length) {
+                all.sort((a, b) => {
+                    const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
+                    if (ia === -1 && ib === -1) return 0;
+                    if (ia === -1) return 1;
+                    if (ib === -1) return -1;
+                    return ia - ib;
+                });
+            }
+            return all;
+        }
+
+        function saveItemOrder(items) {
+            localStorage.setItem(`order_${currentCharacter}`, JSON.stringify(items.map(i => i.id)));
+        }
+
+        function updateCategoryOptions() {
+            const datalist = document.getElementById('catListOptions');
+            datalist.innerHTML = '';
+            const type = fixedTopCategories.includes(currentCharacter) ? 'info' : document.getElementById('newType').value;
+            const cats = [...new Set(getItemsForCurrentChar().filter(i => i.type === type).map(i => i.cat || 'その他メモ'))];
+            cats.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                datalist.appendChild(opt);
+            });
+        }
+
+        function setStatusFilter(status, btnEl) {
+            currentStatusFilter = status;
+            document.querySelectorAll('#statusFilterButtons .filter-btn:not(.toggle-btn):not(.reset-all-btn)').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            applyFilters();
+        }
+
+        function setTagFilter(tag) {
+            currentTagFilter = (currentTagFilter === tag) ? "" : tag;
+            applyFilters();
+        }
+
+        function renderTagFilters(sectionItems) {
+            const row = document.getElementById('tagFilterRow');
+            const tags = [...new Set(sectionItems.flatMap(i => parseTagsInput(i.tags)))];
+            if (!tags.length) {
+                row.style.display = 'none';
+                row.innerHTML = '';
+                return;
+            }
+            row.style.display = 'flex';
+            let html = `<span class="tag-filter-label">タグ:</span>`;
+            html += `<button class="filter-btn tag-btn ${currentTagFilter === '' ? 'active' : ''}" onclick="setTagFilter('')">すべて</button>`;
+            tags.forEach(t => {
+                html += `<button class="filter-btn tag-btn ${currentTagFilter === t ? 'active' : ''}" onclick="setTagFilter(${escapeHtml(JSON.stringify(t))})">#${escapeHtml(t)}</button>`;
+            });
+            row.innerHTML = html;
+        }
+
+        function toggleCollapseDone() {
+            isDoneCollapsed = !isDoneCollapsed;
+            const btn = document.getElementById('btnCollapseDone');
+            btn.classList.toggle('active', isDoneCollapsed);
+            btn.innerText = isDoneCollapsed ? '👁️ 完了済みを展開' : '🙈 完了済みを折りたたむ';
+            applyFilters();
+        }
+
+        function getCheckedCount(id) {
+            let count = 0;
+            for (let i = 1; i <= 10; i++) {
+                if (localStorage.getItem(`combo_${id}_step_${i}`) === 'true') count++;
+            }
+            return count;
+        }
+
+        function toggleStep(id, stepNum, checked) {
+            localStorage.setItem(`combo_${id}_step_${stepNum}`, checked);
+            applyFilters();
+        }
+
+        function resetSingleCombo(id) {
+            for (let i = 1; i <= 10; i++) localStorage.removeItem(`combo_${id}_step_${i}`);
+            applyFilters();
+        }
+
+        function resetCategoryCombos(catName) {
+            if (!confirm(`「${catName}」の進捗をリセットしますか？`)) return;
+            getItemsForCurrentChar().filter(i => i.type === 'combo' && (i.cat || 'その他メモ') === catName).forEach(item => {
+                for (let i = 1; i <= 10; i++) localStorage.removeItem(`combo_${item.id}_step_${i}`);
+            });
+            applyFilters();
+        }
+
+        function resetAllCombosForCurrentChar() {
+            if (!confirm(`【${currentCharacter}】の全コンボ進捗をリセットしますか？`)) return;
+            getItemsForCurrentChar().filter(i => i.type === 'combo').forEach(item => {
+                for (let i = 1; i <= 10; i++) localStorage.removeItem(`combo_${item.id}_step_${i}`);
+            });
+            applyFilters();
+        }
+
+        function updateOverallProgress(comboItems) {
+            const total = comboItems.length;
+            const done = comboItems.filter(i => getCheckedCount(i.id) >= 1).length;
+            const pct = total ? Math.floor((done / total) * 100) : 0;
+            document.getElementById('overallProgressText').innerText = `${done} / ${total}コンボ完了 (${pct}%)`;
+        }
+
+        function applyFilters() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const isFixed = fixedTopCategories.includes(currentCharacter);
+            const allItems = getItemsForCurrentChar();
+            const sectionItems = allItems.filter(i => i.type === activeSection);
+
+            const filterBox = document.getElementById('filterContainerBox');
+            const statusButtons = document.getElementById('statusFilterButtons');
+            const hasTags = sectionItems.some(i => parseTagsInput(i.tags).length > 0);
+            statusButtons.style.display = (!isFixed && activeSection === 'combo') ? 'flex' : 'none';
+            renderTagFilters(sectionItems);
+            filterBox.style.display = ((!isFixed && activeSection === 'combo') || hasTags) ? 'block' : 'none';
+
+            const banner = document.getElementById('overallProgressContainer');
+            if (!isFixed && activeSection === 'combo') {
+                banner.style.display = 'flex';
+                updateOverallProgress(allItems.filter(i => i.type === 'combo'));
+            } else {
+                banner.style.display = 'none';
+            }
+
+            const filtered = sectionItems.filter(item => {
+                const tags = parseTagsInput(item.tags);
+                if (activeSection === 'combo') {
+                    const c = getCheckedCount(item.id);
+                    if (currentStatusFilter === 'todo' && c >= 1) return false;
+                    if (currentStatusFilter === 'done' && c < 1) return false;
+                    if (isDoneCollapsed && c >= 1) return false;
+                }
+                if (currentTagFilter && !tags.includes(currentTagFilter)) return false;
+                if (query) {
+                    const tagText = tags.map(t => `#${t} ${t}`).join(' ');
+                    const hay = `${item.title || ''} ${item.recipe || ''} ${item.okizeme || ''} ${item.cat || ''} ${item.damage || ''} ${item.gauge || ''} ${tagText}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+            renderActiveList(filtered);
+        }
+
+        function moveItemCard(id, dir) {
+            const items = getItemsForCurrentChar();
+            const idx = items.findIndex(i => i.id === id);
+            const target = idx + dir;
+            if (idx === -1 || target < 0 || target >= items.length) return;
+            [items[idx], items[target]] = [items[target], items[idx]];
+            saveItemOrder(items);
+            applyFilters();
+        }
+
+        function moveCategoryOrder(catName, dir) {
+            const items = getItemsForCurrentChar();
+            const sectionItems = items.filter(i => i.type === activeSection);
+            const cats = [...new Set(sectionItems.map(i => i.cat || 'その他メモ'))];
+            const idx = cats.indexOf(catName);
+            const target = idx + dir;
+            if (idx === -1 || target < 0 || target >= cats.length) return;
+            [cats[idx], cats[target]] = [cats[target], cats[idx]];
+            const reordered = [];
+            cats.forEach(c => reordered.push(...items.filter(i => i.type === activeSection && (i.cat || 'その他メモ') === c)));
+            items.forEach(i => { if (!reordered.includes(i)) reordered.push(i); });
+            saveItemOrder(reordered);
+            applyFilters();
+        }
+
+        function editCategoryName(oldCat) {
+            const input = prompt(`「${oldCat}」の新しいカテゴリー名:`, oldCat);
+            if (!input || !input.trim() || input.trim() === oldCat) return;
+            const newCat = input.trim();
+            const custom = safeParseArray(localStorage.getItem(`custom_${currentCharacter}`));
+            const hidden = safeParseArray(localStorage.getItem('sf6_hidden_defaults'));
+            getItemsForCurrentChar().forEach(item => {
+                if ((item.cat || 'その他メモ') === oldCat && item.type === activeSection) {
+                    const found = custom.find(c => c.id === item.id);
+                    if (found) found.cat = newCat;
+                    else { custom.push({ ...item, cat: newCat }); hidden.push(item.id); }
+                }
+            });
+            localStorage.setItem(`custom_${currentCharacter}`, JSON.stringify(custom));
+            localStorage.setItem('sf6_hidden_defaults', JSON.stringify(hidden));
+            openedCategories.add(getCategoryStateKey(newCat));
+            applyFilters();
+        }
+
+        function renderMetaBadges(item) {
+            const badges = [];
+            if (item.damage) badges.push(`<span class="meta-badge dmg">💥 ${escapeHtml(item.damage)}</span>`);
+            if (item.gauge) badges.push(`<span class="meta-badge gauge">⚡ ${escapeHtml(item.gauge)}</span>`);
+            parseTagsInput(item.tags).forEach(t => {
+                badges.push(`<span class="meta-badge tag" onclick="setTagFilter(${escapeHtml(JSON.stringify(t))})">#${escapeHtml(t)}</span>`);
+            });
+            return badges.length ? `<div class="meta-badges">${badges.join('')}</div>` : '';
+        }
+
+        function renderActiveList(data) {
+            const container = document.getElementById('mainContentContainer');
+            container.innerHTML = '';
+            if (!data.length) {
+                container.innerHTML = `<div class="empty-msg">条件に一致する項目がありません。</div>`;
+                return;
+            }
+            const grouped = {};
+            data.forEach(item => {
+                const cat = item.cat || 'その他メモ';
+                (grouped[cat] = grouped[cat] || []).push(item);
+            });
+            const catKeys = Object.keys(grouped);
+            catKeys.forEach((catName, idx) => {
+                const stateKey = getCategoryStateKey(catName);
+                const groupDiv = document.createElement('div');
+                groupDiv.className = openedCategories.has(stateKey) ? 'category-group' : 'category-group collapsed';
+
+                const header = document.createElement('div');
+                header.className = 'category-header';
+                const titleArea = document.createElement('div');
+                titleArea.className = 'category-title-area';
+                titleArea.innerHTML = `<span>${escapeHtml(catName)}</span><span class="category-count">${grouped[catName].length}件</span>`;
+                titleArea.onclick = () => {
+                    groupDiv.classList.toggle('collapsed');
+                    if (groupDiv.classList.contains('collapsed')) openedCategories.delete(stateKey);
+                    else openedCategories.add(stateKey);
+                };
+
+                const actions = document.createElement('div');
+                actions.className = 'category-actions';
+                if (activeSection === 'combo') {
+                    const rBtn = document.createElement('button');
+                    rBtn.className = 'cat-action-btn reset-btn';
+                    rBtn.innerText = '🔄 リセット';
+                    rBtn.onclick = (e) => { e.stopPropagation(); resetCategoryCombos(catName); };
+                    actions.appendChild(rBtn);
+                }
+                if (idx > 0) {
+                    const lBtn = document.createElement('button');
+                    lBtn.className = 'cat-action-btn';
+                    lBtn.innerText = '◀';
+                    lBtn.onclick = (e) => { e.stopPropagation(); moveCategoryOrder(catName, -1); };
+                    actions.appendChild(lBtn);
+                }
+                if (idx < catKeys.length - 1) {
+                    const rBtn = document.createElement('button');
+                    rBtn.className = 'cat-action-btn';
+                    rBtn.innerText = '▶';
+                    rBtn.onclick = (e) => { e.stopPropagation(); moveCategoryOrder(catName, 1); };
+                    actions.appendChild(rBtn);
+                }
+                const eBtn = document.createElement('button');
+                eBtn.className = 'cat-action-btn';
+                eBtn.innerText = '編集';
+                eBtn.onclick = (e) => { e.stopPropagation(); editCategoryName(catName); };
+                actions.appendChild(eBtn);
+
+                header.append(titleArea, actions);
+                groupDiv.appendChild(header);
+
+                const content = document.createElement('div');
+                content.className = 'category-content';
+                grouped[catName].forEach(item => {
+                    const metaHtml = renderMetaBadges(item);
+                    if (item.type !== 'combo') {
+                        const card = document.createElement('div');
+                        card.className = `card-info collapsed ${item.type === 'matchup' ? 'matchup-card' : ''}`;
+                        card.innerHTML = `
+                            <div class="info-header-row">
+                                <div class="info-title" onclick="this.closest('.card-info').classList.toggle('collapsed')"><span>${escapeHtml(item.title || '無題')}</span></div>
+                                <div class="card-actions-top">
+                                    <button class="action-icon-btn" onclick="moveItemCard('${escapeHtml(item.id)}', -1)">◀</button>
+                                    <button class="action-icon-btn" onclick="moveItemCard('${escapeHtml(item.id)}', 1)">▶</button>
+                                    <button class="action-icon-btn" onclick="openEditModal('${escapeHtml(item.id)}')">編集</button>
+                                    <button class="action-icon-btn delete" onclick="deleteItem('${escapeHtml(item.id)}')">削除</button>
+                                </div>
+                            </div>
+                            ${metaHtml}
+                            <div class="info-body">${formatRecipeHtml(item.recipe)}</div>
+                        `;
+                        content.appendChild(card);
+                    } else {
+                        const checkedCount = getCheckedCount(item.id);
+                        const isDone = checkedCount >= 1;
+                        const card = document.createElement('div');
+                        card.className = `card ${isDone ? 'done' : ''}`;
+                        const fmtRecipe = formatRecipeHtml(item.recipe || '');
+                        const okiHtml = item.okizeme ? `<div class="combo-okizeme">起き攻め: ${formatRecipeHtml(item.okizeme)}</div>` : '';
+                        let checks = `<div class="checks-container"><span class="checks-label-text">${checkedCount}/10</span>`;
+                        for (let i = 1; i <= 10; i++) {
+                            const ck = localStorage.getItem(`combo_${item.id}_step_${i}`) === 'true';
+                            checks += `<input type="checkbox" class="step-checkbox" onchange="toggleStep('${escapeHtml(item.id)}', ${i}, this.checked)" ${ck ? 'checked' : ''}>`;
+                        }
+                        checks += `</div>`;
+                        card.innerHTML = `
+                            <div class="card-header">
+                                <span class="combo-num">${isDone ? '完了' : 'コンボ'}</span>
+                                ${checks}
+                                <div class="card-actions-top">
+                                    <button class="action-icon-btn reset-card" onclick="resetSingleCombo('${escapeHtml(item.id)}')">🔄</button>
+                                    <button class="action-icon-btn" onclick="moveItemCard('${escapeHtml(item.id)}', -1)">◀</button>
+                                    <button class="action-icon-btn" onclick="moveItemCard('${escapeHtml(item.id)}', 1)">▶</button>
+                                    <button class="action-icon-btn" onclick="openEditModal('${escapeHtml(item.id)}')">編集</button>
+                                    <button class="action-icon-btn delete" onclick="deleteItem('${escapeHtml(item.id)}')">削除</button>
+                                </div>
+                            </div>
+                            ${item.title ? `<div style="font-size:0.95rem;font-weight:bold;color:var(--accent-color);margin-bottom:4px;">${escapeHtml(item.title)}</div>` : ''}
+                            ${metaHtml}
+                            <div class="recipe">${fmtRecipe}</div>
+                            ${okiHtml}
+                        `;
+                        content.appendChild(card);
+                    }
+                });
+                groupDiv.appendChild(content);
+                container.appendChild(groupDiv);
+            });
+        }
+
+        function toggleFormType() { updateCategoryOptions(); }
+
+        function addCustomItem() {
+            const isFixed = fixedTopCategories.includes(currentCharacter);
+            const type = isFixed ? 'info' : document.getElementById('newType').value;
+            const cat = document.getElementById('newCatInput').value.trim() || 'その他メモ';
+            const title = document.getElementById('newTitle').value.trim();
+            const damage = document.getElementById('newDamage').value.trim();
+            const gauge = document.getElementById('newGauge').value.trim();
+            const tags = parseTagsInput(document.getElementById('newTags').value);
+            const recipe = document.getElementById('newRecipe').value.trim();
+            const okizeme = document.getElementById('newOkizeme').value.trim();
+            if (!recipe) { alert("内容を入力してください"); return; }
+
+            const custom = safeParseArray(localStorage.getItem(`custom_${currentCharacter}`));
+            custom.push({ type, id: `item_${Date.now()}`, cat, title, damage, gauge, tags, recipe, okizeme });
+            localStorage.setItem(`custom_${currentCharacter}`, JSON.stringify(custom));
+
+            document.getElementById('newTitle').value = '';
+            document.getElementById('newDamage').value = '';
+            document.getElementById('newGauge').value = '';
+            document.getElementById('newTags').value = '';
+            document.getElementById('newRecipe').value = '';
+            document.getElementById('newOkizeme').value = '';
+            document.getElementById('newCatInput').value = '';
+
+            if (!isFixed) activeSection = type;
+            openedCategories.add(getCategoryStateKey(cat));
+            initCharSelector();
+        }
+
+        function deleteItem(id) {
+            if (!confirm("削除しますか？")) return;
+            for (let i = 1; i <= 10; i++) localStorage.removeItem(`combo_${id}_step_${i}`);
+            const custom = safeParseArray(localStorage.getItem(`custom_${currentCharacter}`)).filter(i => i.id !== id);
+            localStorage.setItem(`custom_${currentCharacter}`, JSON.stringify(custom));
+            const hidden = safeParseArray(localStorage.getItem('sf6_hidden_defaults'));
+            if (!hidden.includes(id)) { hidden.push(id); localStorage.setItem('sf6_hidden_defaults', JSON.stringify(hidden)); }
+            applyFilters();
+        }
+
+        function openEditModal(id) {
+            const item = getItemsForCurrentChar().find(i => i.id === id);
+            if (!item) return;
+            document.getElementById('editItemId').value = item.id;
+            document.getElementById('editTypeInput').value = item.type || 'combo';
+            document.getElementById('editTitleInput').value = item.title || '';
+            document.getElementById('editDamageInput').value = item.damage || '';
+            document.getElementById('editGaugeInput').value = item.gauge || '';
+            document.getElementById('editTagsInput').value = parseTagsInput(item.tags).join(', ');
+            document.getElementById('editRecipeInput').value = item.recipe || '';
+            document.getElementById('editOkizemeInput').value = item.okizeme || '';
+            document.getElementById('editCatInput').value = item.cat || 'その他メモ';
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function closeEditModal() { document.getElementById('editModal').style.display = 'none'; }
+
+        function saveEditedItem() {
+            const id = document.getElementById('editItemId').value;
+            const updated = {
+                id,
+                type: document.getElementById('editTypeInput').value,
+                title: document.getElementById('editTitleInput').value.trim(),
+                damage: document.getElementById('editDamageInput').value.trim(),
+                gauge: document.getElementById('editGaugeInput').value.trim(),
+                tags: parseTagsInput(document.getElementById('editTagsInput').value),
+                recipe: document.getElementById('editRecipeInput').value,
+                okizeme: document.getElementById('editOkizemeInput').value,
+                cat: document.getElementById('editCatInput').value.trim() || 'その他メモ'
+            };
+            const custom = safeParseArray(localStorage.getItem(`custom_${currentCharacter}`));
+            const idx = custom.findIndex(i => i.id === id);
+            if (idx !== -1) custom[idx] = updated;
+            else {
+                custom.push(updated);
+                const hidden = safeParseArray(localStorage.getItem('sf6_hidden_defaults'));
+                if (!hidden.includes(id)) { hidden.push(id); localStorage.setItem('sf6_hidden_defaults', JSON.stringify(hidden)); }
+            }
+            localStorage.setItem(`custom_${currentCharacter}`, JSON.stringify(custom));
+            openedCategories.add(`${currentCharacter}::${updated.type}::${updated.cat}`);
+            closeEditModal();
+            applyFilters();
+        }
+
+        /* --- 📦 課題一括追加 --- */
+        function openBulkTaskImportModal() {
+            document.getElementById('bulkTaskDefaultCat').value = '最優先で習得・練習すべきこと';
+            document.getElementById('bulkTaskInputText').value = '';
+            updateBulkTaskFormatUI();
+            document.getElementById('bulkTaskImportModal').style.display = 'flex';
+        }
+
+        function closeBulkTaskImportModal() {
+            document.getElementById('bulkTaskImportModal').style.display = 'none';
+        }
+
+        function updateBulkTaskFormatUI() {
+            const fmt = document.getElementById('bulkTaskFormatSelect').value;
+            const help = document.getElementById('bulkTaskHelpText');
+            const ta = document.getElementById('bulkTaskInputText');
+
+            if (fmt === 'json') {
+                help.textContent = 'JSON配列形式: [{"cat":"MR1400-1600","title":"対空の徹底","detail":"昇竜拳対空を安定させる"}]';
+                ta.placeholder = '[{"cat":"最優先で習得・練習すべきこと","title":"起き攻めの徹底","detail":"打撃重ね・投げ・シミー"}]';
+            } else if (fmt === 'pipe') {
+                help.textContent = '1行1件（|区切り）: カテゴリー | タイトル | 詳細';
+                ta.placeholder = '最優先で習得・練習すべきこと | 起き攻めの徹底 | 打撃重ね・投げ・シミー\nMR1600-1700 | ドライブゲージ管理 | バーンアウトを避ける';
+            } else if (fmt === 'block') {
+                help.textContent = '--- 区切りブロック: 1行目 [カテゴリー] タイトル、2行目以降が詳細';
+                ta.placeholder = '[MR1400-1600] 対空の徹底\n飛びを見て昇竜拳で落とす\n---';
+            } else {
+                help.textContent = '自動判別: JSON配列、| 区切り、--- ブロックのどれでも読み込みます。';
+                ta.placeholder = 'ここに課題リストをまとめて貼り付け';
+            }
+            updateBulkTaskPreview();
+        }
+
+        function parseBulkTasks(rawText, format, defaultCat) {
+            const trimmed = rawText.trim();
+            if (!trimmed) return [];
+            const now = Date.now();
+            const fallbackCat = defaultCat || '最優先で習得・練習すべきこと';
+            const tasks = [];
+
+            const isJson = format === 'json' || (format === 'auto' && (trimmed.startsWith('[') || trimmed.startsWith('{')));
+            if (isJson) {
+                const parsed = JSON.parse(trimmed);
+                const arr = Array.isArray(parsed) ? parsed : [parsed];
+                arr.forEach((entry, i) => {
+                    const title = String(entry.title ?? entry.name ?? '').trim();
+                    const detail = String(entry.detail ?? entry.note ?? entry.content ?? '').trim();
+                    if (!title && !detail) return;
+                    tasks.push({
+                        id: entry.id || `gt_bulk_${now}_${i}_${Math.random().toString(36).slice(2, 5)}`,
+                        cat: String(entry.cat ?? entry.category ?? fallbackCat).trim() || fallbackCat,
+                        title: title || `課題 ${i + 1}`,
+                        detail
+                    });
+                });
+                return tasks;
+            }
+
+            const isBlock = format === 'block' || (format === 'auto' && /\n-{3,}\n/.test(`\n${trimmed}\n`));
+            if (isBlock) {
+                trimmed.split(/\n-{3,}\n/g).map(b => b.trim()).filter(Boolean).forEach((block, i) => {
+                    const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+                    let cat = fallbackCat;
+                    let title = `課題 ${i + 1}`;
+                    const detailLines = [];
+                    lines.forEach((line, idx) => {
+                        if (idx === 0) {
+                            const m = line.match(/^\[([^\]]+)\]\s*(.*)$/);
+                            if (m) {
+                                cat = m[1].trim() || cat;
+                                title = m[2].trim() || title;
+                                return;
+                            }
+                            title = line;
+                            return;
+                        }
+                        detailLines.push(line);
+                    });
+                    tasks.push({ id: `gt_bulk_${now}_${i}`, cat, title, detail: detailLines.join('\n') });
+                });
+                return tasks;
+            }
+
+            trimmed.split('\n').map(l => l.trim()).filter(Boolean).forEach((line, i) => {
+                const parts = line.split('|').map(p => p.trim());
+                if (parts.length >= 3) {
+                    tasks.push({ id: `gt_bulk_${now}_${i}`, cat: parts[0] || fallbackCat, title: parts[1] || `課題 ${i + 1}`, detail: parts.slice(2).join(' / ') });
+                } else if (parts.length === 2) {
+                    tasks.push({ id: `gt_bulk_${now}_${i}`, cat: fallbackCat, title: parts[0] || `課題 ${i + 1}`, detail: parts[1] });
+                } else {
+                    tasks.push({ id: `gt_bulk_${now}_${i}`, cat: fallbackCat, title: parts[0], detail: '' });
+                }
+            });
+            return tasks;
+        }
+
+        function updateBulkTaskPreview() {
+            const defaultCat = document.getElementById('bulkTaskDefaultCat').value.trim();
+            const format = document.getElementById('bulkTaskFormatSelect').value;
+            const raw = document.getElementById('bulkTaskInputText').value;
+            const box = document.getElementById('bulkTaskPreviewBox');
+            if (!raw.trim()) { box.textContent = '0件'; return; }
+
+            try {
+                const parsed = parseBulkTasks(raw, format, defaultCat);
+                const existing = getGlobalTasks();
+                const seen = new Set(existing.map(t => `${normalizeText(t.cat)}::${normalizeText(t.title)}::${normalizeText(t.detail)}`));
+                let add = 0, skip = 0;
+                const lines = parsed.map(t => {
+                    const sig = `${normalizeText(t.cat)}::${normalizeText(t.title)}::${normalizeText(t.detail)}`;
+                    if (seen.has(sig)) { skip++; return `[重複スキップ] [${t.cat}] ${t.title}`; }
+                    seen.add(sig);
+                    add++;
+                    return `[追加] [${t.cat}] ${t.title}`;
+                });
+                box.textContent = `追加予定: ${add}件 / 重複スキップ: ${skip}件\n` + lines.slice(0, 15).join('\n');
+            } catch (e) {
+                box.textContent = `解析エラー: ${e.message}`;
+            }
+        }
+
+        function executeBulkTaskImport() {
+            const defaultCat = document.getElementById('bulkTaskDefaultCat').value.trim();
+            const format = document.getElementById('bulkTaskFormatSelect').value;
+            const raw = document.getElementById('bulkTaskInputText').value;
+
+            let parsed;
+            try { parsed = parseBulkTasks(raw, format, defaultCat); }
+            catch (e) { alert(`解析エラー: ${e.message}`); return; }
+            if (!parsed.length) { alert('追加できる課題がありません。'); return; }
+
+            const tasks = getGlobalTasks();
+            const seen = new Set(tasks.map(t => `${normalizeText(t.cat)}::${normalizeText(t.title)}::${normalizeText(t.detail)}`));
+            let added = 0, skipped = 0;
+
+            parsed.forEach(t => {
+                const sig = `${normalizeText(t.cat)}::${normalizeText(t.title)}::${normalizeText(t.detail)}`;
+                if (seen.has(sig)) { skipped++; return; }
+                seen.add(sig);
+                tasks.push(t);
+                openedTaskCategories.add(t.cat);
+                added++;
+            });
+
+            saveGlobalTasks(tasks);
+            closeBulkTaskImportModal();
+            renderGlobalTasks();
+            alert(`課題を ${added}件 追加しました（重複スキップ: ${skipped}件）。`);
+        }
+
+        /* --- 👥 キャラ一括追加 --- */
+        function openBulkCharImportModal() {
+            document.getElementById('bulkCharInputText').value = '';
+            updateBulkCharFormatUI();
+            document.getElementById('bulkCharImportModal').style.display = 'flex';
+        }
+
+        function closeBulkCharImportModal() {
+            document.getElementById('bulkCharImportModal').style.display = 'none';
+        }
+
+        function updateBulkCharFormatUI() {
+            const fmt = document.getElementById('bulkCharFormatSelect').value;
+            const help = document.getElementById('bulkCharHelpText');
+            const ta = document.getElementById('bulkCharInputText');
+
+            if (fmt === 'names') {
+                help.textContent = '1行に1キャラ名を入力して、まとめて追加します（固定カテゴリーは自動除外）。';
+                ta.placeholder = 'ケン\nジュリ\nJP\nキャミィ';
+            } else if (fmt === 'block') {
+                help.textContent = '=== キャラ名 === で区切り、配下に「カテゴリー | タイトル | レシピ | 起き攻め」を書きます。';
+                ta.placeholder = '=== ケン ===\n中足ラッシュ | 基本 | 屈中K > CR > 屈中P > 屈強P | 迅雷〆\n=== ジュリ ===\n画面端 | 起き攻め | 屈大P > 強風破 | 前ステ重ね';
+            } else {
+                help.textContent = 'JSON配列形式: [{"name":"ケン","combos":[...],"matchup":[...],"info":[...],"frame":[...]}]';
+                ta.placeholder = JSON.stringify([
+                    {
+                        name: "ケン",
+                        combos: [
+                            { cat: "中足ラッシュ", title: "基本", damage: "約2500", gauge: "D3本", tags: ["中央", "CR"], recipe: "屈中K > CR > 屈中P > 屈強P", okizeme: "迅雷〆" }
+                        ]
+                    }
+                ], null, 2);
+            }
+            updateBulkCharPreview();
+        }
+
+        function normalizeImportedItem(it, defaultType, idFallback, defaultCat) {
+            const title = String(it.title ?? it.name ?? '').trim();
+            const recipe = String(it.recipe ?? it.content ?? '').replace(/>/g, '→').trim();
+            if (!title && !recipe) return null;
+            const notes = [it.okizeme, it.notes, Array.isArray(it.situations) ? '状況: ' + it.situations.join(' / ') : ''].filter(Boolean).join('\n');
+            return {
+                type: it.type || defaultType,
+                id: it.id || idFallback,
+                cat: String(it.cat ?? it.category ?? defaultCat ?? 'その他メモ').trim() || 'その他メモ',
+                title: title || '無題',
+                damage: String(it.damage ?? '').trim(),
+                gauge: String(it.gauge ?? '').trim(),
+                tags: parseTagsInput(it.tags),
+                recipe: recipe || title,
+                okizeme: notes
+            };
+        }
+
+        function parseBulkCharacters(rawText, format) {
+            const trimmed = rawText.trim();
+            if (!trimmed) return [];
+            const now = Date.now();
+            const result = [];
+
+            if (format === 'names') {
+                trimmed.split('\n').map(s => s.trim()).filter(Boolean).forEach((name) => {
+                    if (fixedTopCategories.includes(name)) return;
+                    result.push({ name, items: [] });
+                });
+                return result;
+            }
+
+            if (format === 'block') {
+                const blocks = trimmed.split(/^===\s*(.+?)\s*===\s*$/gm);
+                for (let i = 1; i < blocks.length; i += 2) {
+                    const name = (blocks[i] || '').trim();
+                    if (!name || fixedTopCategories.includes(name)) continue;
+                    const body = (blocks[i + 1] || '').trim();
+                    const items = [];
+                    body.split('\n').map(l => l.trim()).filter(Boolean).forEach((line, idx) => {
+                        const parts = line.split('|').map(p => p.trim());
+                        const cat = parts[0] || 'その他メモ';
+                        const title = parts[1] || `コンボ ${idx + 1}`;
+                        const recipe = (parts[2] || parts[1] || '').replace(/>/g, '→');
+                        const okizeme = parts.slice(3).join(' / ');
+                        if (!recipe) return;
+                        items.push({
+                            type: 'combo',
+                            id: `bulk_char_${now}_${name}_${idx}`,
+                            cat, title, damage: '', gauge: '', tags: [], recipe, okizeme
+                        });
+                    });
+                    result.push({ name, items });
+                }
+                return result;
+            }
+
+            const parsed = JSON.parse(trimmed);
+            const arr = Array.isArray(parsed) ? parsed : [parsed];
+            arr.forEach((entry, cIdx) => {
+                const name = String(entry.name || entry.charName || '').trim();
+                if (!name || fixedTopCategories.includes(name)) return;
+
+                const items = [];
+                const sections = [
+                    ['combo', entry.combos],
+                    ['info', entry.info],
+                    ['matchup', entry.matchup],
+                    ['frame', entry.frame]
+                ];
+                sections.forEach(([type, list]) => {
+                    if (!Array.isArray(list)) return;
+                    list.forEach((it, iIdx) => {
+                        const norm = normalizeImportedItem(it, type, `bulk_char_${now}_${cIdx}_${type}_${iIdx}_${Math.random().toString(36).slice(2, 5)}`);
+                        if (norm) items.push(norm);
+                    });
+                });
+
+                if (Array.isArray(entry.items)) {
+                    entry.items.forEach((it, iIdx) => {
+                        const norm = normalizeImportedItem(it, 'combo', `bulk_char_${now}_${cIdx}_item_${iIdx}`);
+                        if (norm) items.push(norm);
+                    });
+                }
+
+                result.push({ name, items });
+            });
+            return result;
+        }
+
+        function updateBulkCharPreview() {
+            const fmt = document.getElementById('bulkCharFormatSelect').value;
+            const raw = document.getElementById('bulkCharInputText').value;
+            const box = document.getElementById('bulkCharPreviewBox');
+            if (!raw.trim()) { box.textContent = '0キャラ'; return; }
+            try {
+                const chars = parseBulkCharacters(raw, fmt);
+                const existingChars = new Set(getCharacterList());
+                let newCount = 0, existCount = 0, itemTotal = 0;
+                const lines = chars.map(c => {
+                    if (existingChars.has(c.name)) existCount++; else newCount++;
+                    itemTotal += c.items.length;
+                    return `${existingChars.has(c.name) ? '[既存へ追記]' : '[新規追加]'} ${c.name} (${c.items.length}件)`;
+                });
+                box.textContent = `対象: ${chars.length}キャラ（新規 ${newCount} / 既存追記 ${existCount} / 項目計 ${itemTotal}件）\n` + lines.join('\n');
+            } catch (e) {
+                box.textContent = `解析エラー: ${e.message}`;
+            }
+        }
+
+        function executeBulkCharImport() {
+            const fmt = document.getElementById('bulkCharFormatSelect').value;
+            const raw = document.getElementById('bulkCharInputText').value;
+            let chars;
+            try { chars = parseBulkCharacters(raw, fmt); }
+            catch (e) { alert(`解析エラー: ${e.message}`); return; }
+            if (!chars.length) { alert('追加できるキャラクターがありません。'); return; }
+
+            const savedChars = safeParseArray(localStorage.getItem('sf6_characters'));
+            const hiddenChars = safeParseArray(localStorage.getItem('sf6_hidden_chars'));
+            const currentAll = new Set(getCharacterList());
+
+            let addedChars = 0, addedItems = 0, skippedItems = 0;
+
+            chars.forEach(({ name, items }) => {
+                const hIdx = hiddenChars.indexOf(name);
+                if (hIdx !== -1) hiddenChars.splice(hIdx, 1);
+
+                if (!currentAll.has(name) && !savedChars.includes(name)) {
+                    savedChars.push(name);
+                    currentAll.add(name);
+                    addedChars++;
+                }
+
+                if (items.length) {
+                    const key = `custom_${name}`;
+                    const existing = safeParseArray(localStorage.getItem(key));
+                    const seen = new Set(existing.map(x => `${x.type || 'combo'}::${normalizeText(x.title)}::${normalizeText(x.recipe)}`));
+                    items.forEach(it => {
+                        const sig = `${it.type}::${normalizeText(it.title)}::${normalizeText(it.recipe)}`;
+                        if (seen.has(sig)) { skippedItems++; return; }
+                        seen.add(sig);
+                        existing.push(it);
+                        addedItems++;
+                    });
+                    localStorage.setItem(key, JSON.stringify(existing));
+                }
+            });
+
+            localStorage.setItem('sf6_characters', JSON.stringify(savedChars));
+            localStorage.setItem('sf6_hidden_chars', JSON.stringify(hiddenChars));
+
+            currentCharacter = chars[0].name;
+            activeSection = chars[0].items[0]?.type || 'combo';
+            closeBulkCharImportModal();
+            initCharSelector();
+            alert(`キャラ新規追加: ${addedChars} / 項目追加: ${addedItems}（重複スキップ: ${skippedItems}）`);
+        }
+
+        /* --- 📦 項目別一括追加 --- */
+        function openBulkImportModal() {
+            const charSelect = document.getElementById('bulkCharSelect');
+            charSelect.innerHTML = '';
+            getCharacterList().forEach(ch => {
+                const opt = document.createElement('option');
+                opt.value = ch;
+                opt.textContent = ch;
+                if (ch === currentCharacter) opt.selected = true;
+                charSelect.appendChild(opt);
+            });
+            const isFixed = fixedTopCategories.includes(currentCharacter);
+            const typeSelect = document.getElementById('bulkTypeSelect');
+            typeSelect.value = isFixed ? 'info' : activeSection;
+            typeSelect.disabled = isFixed;
+            document.getElementById('bulkDefaultCat').value = '';
+            document.getElementById('bulkInputText').value = '';
+            updateBulkFormatUI();
+            document.getElementById('bulkImportModal').style.display = 'flex';
+        }
+
+        function closeBulkImportModal() { document.getElementById('bulkImportModal').style.display = 'none'; }
+
+        function updateBulkFormatUI() {
+            const fmt = document.getElementById('bulkFormatSelect').value;
+            const help = document.getElementById('bulkHelpText');
+            const ta = document.getElementById('bulkInputText');
+            if (fmt === 'json') {
+                help.textContent = 'JSON配列形式: [{"category":"小技","title":"屈弱P始動","damage":"1200","gauge":"ノーゲージ","tags":["中央"],"recipe":"屈弱P×3 > 弱ナックル","okizeme":"起き攻め"}]';
+                ta.placeholder = '[{"category":"中足ラッシュ","title":"基本","damage":"2500","gauge":"D3本","tags":["中央","運び"],"recipe":"屈中K > CR > 屈中P > 屈強P","okizeme":"前ステ"}]';
+            } else if (fmt === 'pipe') {
+                help.textContent = '1行1件（|区切り）: カテゴリー | タイトル | レシピ | 起き攻め・メモ';
+                ta.placeholder = '中足ラッシュ | 基本 | 屈中K > CR > 屈中P > 屈強P > J中フラ > J弱フラ | ノーチェイサー締め';
+            } else if (fmt === 'block') {
+                help.textContent = '--- 区切りブロック: 1行目 [カテゴリー] タイトル、以降レシピ、起き攻め:/ダメージ:/ゲージ:/タグ: で追記可';
+                ta.placeholder = '[画面端] 必須\nダメージ: 3200\nゲージ: OD\nタグ: 画面端, 運び\n小技×3 > ODナックル > J中P > エアフラ > 弱昇龍\n起き攻め: ゲージ回収◎\n---';
+            } else {
+                help.textContent = '自動判別: JSON配列、| 区切り、--- ブロックのどれでも読み込みます。';
+                ta.placeholder = 'ここにコンボ・解説・対策・フレームをまとめて貼り付け';
+            }
+            updateBulkPreview();
+        }
+
+        function parseBulkItems(rawText, format, defaultType, defaultCat) {
+            const trimmed = rawText.trim();
+            if (!trimmed) return [];
+            const now = Date.now();
+            const items = [];
+
+            const isJson = format === 'json' || (format === 'auto' && (trimmed.startsWith('[') || trimmed.startsWith('{')));
+            if (isJson) {
+                const parsed = JSON.parse(trimmed);
+                const arr = Array.isArray(parsed) ? parsed : [parsed];
+                arr.forEach((entry, i) => {
+                    const norm = normalizeImportedItem(entry, defaultType, `bulk_${now}_${i}_${Math.random().toString(36).slice(2, 6)}`, defaultCat);
+                    if (norm) items.push(norm);
+                });
+                return items;
+            }
+
+            const isBlock = format === 'block' || (format === 'auto' && /\n-{3,}\n/.test(`\n${trimmed}\n`));
+            if (isBlock) {
+                trimmed.split(/\n-{3,}\n/g).map(b => b.trim()).filter(Boolean).forEach((block, i) => {
+                    const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+                    let cat = defaultCat || 'その他メモ';
+                    let title = `項目 ${i + 1}`;
+                    let damage = '', gauge = '', tags = [];
+                    const recipeLines = [], okiLines = [];
+                    lines.forEach((line, idx) => {
+                        if (idx === 0) {
+                            const m = line.match(/^\[([^\]]+)\]\s*(.*)$/);
+                            if (m) { cat = m[1].trim() || cat; title = m[2].trim() || title; return; }
+                        }
+                        if (/^(起き攻め|メモ|状況)[:：]/.test(line)) okiLines.push(line.replace(/^(起き攻め|メモ|状況)[:：]\s*/, ''));
+                        else if (/^ダメージ[:：]/.test(line)) damage = line.replace(/^ダメージ[:：]\s*/, '');
+                        else if (/^ゲージ[:：]/.test(line)) gauge = line.replace(/^ゲージ[:：]\s*/, '');
+                        else if (/^タグ[:：]/.test(line)) tags = parseTagsInput(line.replace(/^タグ[:：]\s*/, ''));
+                        else recipeLines.push(line.replace(/>/g, '→'));
+                    });
+                    items.push({ type: defaultType, id: `bulk_${now}_${i}`, cat, title, damage, gauge, tags, recipe: recipeLines.join('\n') || title, okizeme: okiLines.join('\n') });
+                });
+                return items;
+            }
+
+            trimmed.split('\n').map(l => l.trim()).filter(Boolean).forEach((line, i) => {
+                const parts = line.split('|').map(p => p.trim());
+                let cat = defaultCat || 'その他メモ', title = `項目 ${i + 1}`, recipe = '', okizeme = '';
+                if (parts.length >= 3) { cat = parts[0] || cat; title = parts[1] || title; recipe = parts[2].replace(/>/g, '→'); okizeme = parts.slice(3).join(' / '); }
+                else if (parts.length === 2) { title = parts[0]; recipe = parts[1].replace(/>/g, '→'); }
+                else { recipe = parts[0].replace(/>/g, '→'); }
+                items.push({ type: defaultType, id: `bulk_${now}_${i}`, cat, title, damage: '', gauge: '', tags: [], recipe, okizeme });
+            });
+            return items;
+        }
+
+        function updateBulkPreview() {
+            const targetChar = document.getElementById('bulkCharSelect').value || currentCharacter;
+            const defaultType = fixedTopCategories.includes(targetChar) ? 'info' : document.getElementById('bulkTypeSelect').value;
+            const defaultCat = document.getElementById('bulkDefaultCat').value.trim();
+            const format = document.getElementById('bulkFormatSelect').value;
+            const raw = document.getElementById('bulkInputText').value;
+            const box = document.getElementById('bulkPreviewBox');
+            if (!raw.trim()) { box.textContent = '0件'; return; }
+            try {
+                const parsed = parseBulkItems(raw, format, defaultType, defaultCat);
+                const existing = safeParseArray(localStorage.getItem(`custom_${targetChar}`));
+                const seen = new Set(existing.map(x => `${x.type || 'combo'}::${normalizeText(x.title)}::${normalizeText(x.recipe)}`));
+                let add = 0, skip = 0;
+                const lines = parsed.map(item => {
+                    const sig = `${item.type}::${normalizeText(item.title)}::${normalizeText(item.recipe)}`;
+                    if (seen.has(sig)) { skip++; return `[重複スキップ] [${item.cat}] ${item.title}`; }
+                    seen.add(sig); add++;
+                    return `[追加] [${item.type}/${item.cat}] ${item.title}: ${item.recipe}`;
+                });
+                box.textContent = `追加予定: ${add}件 / 重複スキップ: ${skip}件\n` + lines.slice(0, 15).join('\n');
+            } catch (e) {
+                box.textContent = `解析エラー: ${e.message}`;
+            }
+        }
+
+        function executeBulkImport() {
+            const targetChar = document.getElementById('bulkCharSelect').value || currentCharacter;
+            const isFixed = fixedTopCategories.includes(targetChar);
+            const defaultType = isFixed ? 'info' : document.getElementById('bulkTypeSelect').value;
+            const defaultCat = document.getElementById('bulkDefaultCat').value.trim();
+            const format = document.getElementById('bulkFormatSelect').value;
+            const raw = document.getElementById('bulkInputText').value;
+
+            let parsed;
+            try { parsed = parseBulkItems(raw, format, defaultType, defaultCat); }
+            catch (e) { alert(`解析エラー: ${e.message}`); return; }
+            if (!parsed.length) { alert("追加できる項目がありません。"); return; }
+
+            const key = `custom_${targetChar}`;
+            const existing = safeParseArray(localStorage.getItem(key));
+            const seen = new Set(existing.map(x => `${x.type || 'combo'}::${normalizeText(x.title)}::${normalizeText(x.recipe)}`));
+            let added = 0, skipped = 0;
+            const cats = new Set();
+
+            parsed.forEach(item => {
+                const sig = `${item.type}::${normalizeText(item.title)}::${normalizeText(item.recipe)}`;
+                if (seen.has(sig)) { skipped++; return; }
+                seen.add(sig);
+                existing.push(item);
+                cats.add(`${item.type}::${item.cat}`);
+                added++;
+            });
+
+            localStorage.setItem(key, JSON.stringify(existing));
+            currentCharacter = targetChar;
+            activeSection = isFixed ? 'info' : parsed[0].type;
+            cats.forEach(k => {
+                const [t, c] = k.split('::');
+                openedCategories.add(`${targetChar}::${t}::${c}`);
+            });
+            closeBulkImportModal();
+            initCharSelector();
+            alert(`【${targetChar}】へ ${added}件 追加しました（重複スキップ: ${skipped}件）。`);
+        }
+
+        /* --- 全体課題マネージャー --- */
+        function loadGlobalManager() {
+            document.getElementById('globalFreeGoalInput').value = localStorage.getItem('sf6_global_free_goal') || '目指せハイマス！！';
+            renderGlobalTasks();
+        }
+        function saveGlobalFreeGoal() { localStorage.setItem('sf6_global_free_goal', document.getElementById('globalFreeGoalInput').value); }
+        function getGlobalTasks() {
+            const raw = localStorage.getItem('sf6_global_tasks');
+            if (!raw) { localStorage.setItem('sf6_global_tasks', JSON.stringify(defaultGlobalTasks)); return defaultGlobalTasks; }
+            try { return JSON.parse(raw); } catch { return defaultGlobalTasks; }
+        }
+        function saveGlobalTasks(tasks) { localStorage.setItem('sf6_global_tasks', JSON.stringify(tasks)); }
+        function renderGlobalTasks() {
+            const container = document.getElementById('globalTasksContainer');
+            container.innerHTML = '';
+            const grouped = {};
+            getGlobalTasks().forEach(t => (grouped[t.cat || '未分類'] = grouped[t.cat || '未分類'] || []).push(t));
+            Object.entries(grouped).forEach(([cat, list]) => {
+                const card = document.createElement('div');
+                card.className = openedTaskCategories.has(cat) ? 'task-category-card open' : 'task-category-card';
+                const header = document.createElement('div');
+                header.className = 'task-category-header';
+                header.innerHTML = `<span>📁 ${escapeHtml(cat)} (${list.length}件)</span>`;
+                header.onclick = () => { card.classList.toggle('open'); card.classList.contains('open') ? openedTaskCategories.add(cat) : openedTaskCategories.delete(cat); };
+                const body = document.createElement('div');
+                body.className = 'task-category-body';
+                list.forEach(t => {
+                    const el = document.createElement('div');
+                    el.className = 'task-item';
+                    el.innerHTML = `<div class="task-item-header"><span class="task-item-title">${escapeHtml(t.title)}</span><div><button class="task-edit-btn" onclick="openEditTaskModal('${escapeHtml(t.id)}')">編集</button> <button class="task-delete-btn" onclick="deleteGlobalTask('${escapeHtml(t.id)}')">削除</button></div></div><div class="task-item-content">${escapeHtml(t.detail)}</div>`;
+                    body.appendChild(el);
+                });
+                card.append(header, body);
+                container.appendChild(card);
+            });
+        }
+        function addGlobalTask() {
+            const cat = document.getElementById('newTaskCat').value.trim() || '最優先で習得・練習すべきこと';
+            const title = document.getElementById('newTaskTitle').value.trim();
+            const detail = document.getElementById('newTaskDetail').value.trim();
+            if (!title) { alert("課題タイトルを入力してください"); return; }
+            const tasks = getGlobalTasks();
+            tasks.push({ id: `gt_${Date.now()}`, cat, title, detail });
+            saveGlobalTasks(tasks);
+            openedTaskCategories.add(cat);
+            document.getElementById('newTaskCat').value = '';
+            document.getElementById('newTaskTitle').value = '';
+            document.getElementById('newTaskDetail').value = '';
+            renderGlobalTasks();
+        }
+        function openEditTaskModal(id) {
+            const t = getGlobalTasks().find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('editTaskId').value = t.id;
+            document.getElementById('editTaskCatInput').value = t.cat || '';
+            document.getElementById('editTaskTitleInput').value = t.title || '';
+            document.getElementById('editTaskDetailInput').value = t.detail || '';
+            document.getElementById('editTaskModal').style.display = 'flex';
+        }
+        function closeEditTaskModal() { document.getElementById('editTaskModal').style.display = 'none'; }
+        function saveEditedTask() {
+            const id = document.getElementById('editTaskId').value;
+            const tasks = getGlobalTasks();
+            const idx = tasks.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            tasks[idx].cat = document.getElementById('editTaskCatInput').value.trim() || '未分類';
+            tasks[idx].title = document.getElementById('editTaskTitleInput').value.trim();
+            tasks[idx].detail = document.getElementById('editTaskDetailInput').value;
+            saveGlobalTasks(tasks);
+            closeEditTaskModal();
+            renderGlobalTasks();
+        }
+        function deleteGlobalTask(id) {
+            if (!confirm("削除しますか？")) return;
+            saveGlobalTasks(getGlobalTasks().filter(x => x.id !== id));
+            renderGlobalTasks();
+        }
+
+        /* --- バックアップ（既存データを消さずに追記マージ） --- */
+        function generateBackupData() {
+            const obj = {
+                characters: localStorage.getItem('sf6_characters'),
+                renamedChars: localStorage.getItem('sf6_renamed_chars'),
+                hiddenChars: localStorage.getItem('sf6_hidden_chars'),
+                charOrder: localStorage.getItem('sf6_char_order'),
+                hiddenDefaults: localStorage.getItem('sf6_hidden_defaults'),
+                globalFreeGoal: localStorage.getItem('sf6_global_free_goal'),
+                globalTasks: localStorage.getItem('sf6_global_tasks')
+            };
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k.startsWith('custom_') || k.startsWith('order_') || k.startsWith('combo_') || k.startsWith('gt_')) {
+                    obj[k] = localStorage.getItem(k);
+                }
+            }
+            return JSON.stringify(obj);
+        }
+
+        function mergeStringArrays(existingRaw, incomingRaw) {
+            const base = safeParseArray(existingRaw);
+            const inc = safeParseArray(incomingRaw);
+            const set = new Set(base);
+            inc.forEach(v => { if (v !== null && v !== undefined) set.add(v); });
+            return Array.from(set);
+        }
+
+        function mergeItemsByIdAndSignature(existingList, incomingList) {
+            const result = [...existingList];
+            const idSet = new Set(existingList.map(x => x && x.id).filter(Boolean));
+            const sigSet = new Set(existingList.map(x => `${x.type || 'combo'}::${normalizeText(x.title)}::${normalizeText(x.recipe)}`));
+            let added = 0, skipped = 0;
+
+            incomingList.forEach(item => {
+                if (!item || typeof item !== 'object') return;
+                const sig = `${item.type || 'combo'}::${normalizeText(item.title)}::${normalizeText(item.recipe)}`;
+                if ((item.id && idSet.has(item.id)) || sigSet.has(sig)) {
+                    skipped++;
+                    return;
+                }
+                if (item.id) idSet.add(item.id);
+                sigSet.add(sig);
+                result.push(item);
+                added++;
+            });
+            return { list: result, added, skipped };
+        }
+
+        function restoreFromBackupObj(obj) {
+            if (!obj || typeof obj !== 'object') throw new Error('無効なJSONです');
+
+            const stats = { addedItems: 0, addedTasks: 0, skipped: 0 };
+
+            localStorage.setItem('sf6_characters', JSON.stringify(mergeStringArrays(localStorage.getItem('sf6_characters'), obj.characters ?? obj.sf6_characters)));
+            localStorage.setItem('sf6_hidden_chars', JSON.stringify(mergeStringArrays(localStorage.getItem('sf6_hidden_chars'), obj.hiddenChars ?? obj.sf6_hidden_chars)));
+            localStorage.setItem('sf6_char_order', JSON.stringify(mergeStringArrays(localStorage.getItem('sf6_char_order'), obj.charOrder ?? obj.sf6_char_order)));
+            localStorage.setItem('sf6_hidden_defaults', JSON.stringify(mergeStringArrays(localStorage.getItem('sf6_hidden_defaults'), obj.hiddenDefaults ?? obj.sf6_hidden_defaults)));
+
+            const currentRenamed = getRenamedCharsMap();
+            const incomingRenamed = safeParseObject(obj.renamedChars ?? obj.sf6_renamed_chars);
+            localStorage.setItem('sf6_renamed_chars', JSON.stringify({ ...incomingRenamed, ...currentRenamed }));
+
+            const incomingGoal = obj.globalFreeGoal ?? obj.sf6_global_free_goal;
+            const currentGoal = (localStorage.getItem('sf6_global_free_goal') || '').trim();
+            if (typeof incomingGoal === 'string' && incomingGoal.trim() && (!currentGoal || currentGoal === '目指せハイマス！！')) {
+                localStorage.setItem('sf6_global_free_goal', incomingGoal);
+            }
+
+            const incomingTasks = safeParseArray(obj.globalTasks ?? obj.sf6_global_tasks);
+            if (incomingTasks.length) {
+                const currentTasks = getGlobalTasks();
+                const seenTask = new Set(currentTasks.map(t => `${normalizeText(t.cat)}::${normalizeText(t.title)}::${normalizeText(t.detail)}`));
+                const mergedTasks = [...currentTasks];
+                incomingTasks.forEach(t => {
+                    if (!t || typeof t !== 'object') return;
+                    const sig = `${normalizeText(t.cat)}::${normalizeText(t.title)}::${normalizeText(t.detail)}`;
+                    if (seenTask.has(sig)) { stats.skipped++; return; }
+                    seenTask.add(sig);
+                    mergedTasks.push(t);
+                    stats.addedTasks++;
+                });
+                saveGlobalTasks(mergedTasks);
+            }
+
+            Object.entries(obj).forEach(([k, v]) => {
+                if (v === null || v === undefined) return;
+                if (k.startsWith('custom_')) {
+                    const existing = safeParseArray(localStorage.getItem(k));
+                    const incoming = safeParseArray(v);
+                    const merged = mergeItemsByIdAndSignature(existing, incoming);
+                    localStorage.setItem(k, JSON.stringify(merged.list));
+                    stats.addedItems += merged.added;
+                    stats.skipped += merged.skipped;
+                } else if (k.startsWith('order_')) {
+                    localStorage.setItem(k, JSON.stringify(mergeStringArrays(localStorage.getItem(k), v)));
+                } else if (k.startsWith('combo_')) {
+                    if (String(v) === 'true' && localStorage.getItem(k) !== 'true') {
+                        localStorage.setItem(k, 'true');
+                    }
+                }
+            });
+
+            loadGlobalManager();
+            initCharSelector();
+            return stats;
+        }
+
+        function copyDataToClipboard() {
+            navigator.clipboard.writeText(generateBackupData()).then(() => alert("コピーしました。"));
+        }
+        function openTextImportModal() { document.getElementById('importTextInput').value = ''; document.getElementById('textImportModal').style.display = 'flex'; }
+        function closeTextImportModal() { document.getElementById('textImportModal').style.display = 'none'; }
+        function restoreFromText() {
+            try {
+                const stats = restoreFromBackupObj(JSON.parse(document.getElementById('importTextInput').value.trim()));
+                closeTextImportModal();
+                alert(`既存データを保持したまま追記しました（項目+${stats.addedItems} / 課題+${stats.addedTasks} / 重複${stats.skipped}）。`);
+            } catch {
+                alert("無効なデータです。");
+            }
+        }
+        function exportData() {
+            const a = document.createElement('a');
+            a.href = "data:text/json;charset=utf-8," + encodeURIComponent(generateBackupData());
+            a.download = `sf6_memo_backup_${Date.now()}.json`;
+            document.body.appendChild(a); a.click(); a.remove();
+        }
+        function importData(e) {
+            const f = e.target.files[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                try {
+                    const stats = restoreFromBackupObj(JSON.parse(ev.target.result));
+                    alert(`既存データを保持したまま読み込みました（項目+${stats.addedItems} / 課題+${stats.addedTasks} / 重複${stats.skipped}）。`);
+                } catch {
+                    alert("読み込み失敗");
+                }
+                e.target.value = '';
+            };
+            r.readAsText(f, "UTF-8");
+        }
+
+        window.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeAllModals();
+            } else if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+        });
+
+        setupOfflineSupport();
+        loadGlobalManager();
+        initCharSelector();
+    </script>
+</body>
+</html>
+
+  <script>
+
+  </script>
+</body>
+</html>
